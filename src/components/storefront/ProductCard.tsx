@@ -1,0 +1,131 @@
+'use client';
+
+import { Bell, ShoppingBag } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useStorefront } from '@/components/storefront/StorefrontContext';
+import {
+  formatFcfa,
+  GENDER_LABELS,
+  getDiscountPercent,
+  getProductImage,
+  PRODUCT_TYPE_LABELS,
+} from '@/lib/format';
+import { useCartStore } from '@/stores/useCartStore';
+import type { PublicProduct } from '@/types/storefront';
+
+export function ProductCard({ product }: { product: PublicProduct }) {
+  const { settings } = useStorefront();
+  const addProduct = useCartStore((s) => s.addProduct);
+  const imgUrl = getProductImage(product, 0);
+  const discountPct = getDiscountPercent(
+    product.effectivePrice,
+    product.compareAt,
+  );
+  const promoLabel = product.appliedPromotion
+    ? `-${product.appliedPromotion.percent}%`
+    : discountPct
+      ? `-${discountPct}%`
+      : null;
+
+  return (
+    <article className="card card-hover overflow-hidden flex flex-col group">
+      <Link
+        href={`/produit/${product.slug}`}
+        className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-elev-2)] block"
+      >
+        <Image
+          src={imgUrl}
+          alt={product.nom}
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+
+        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-wrap gap-1">
+          {!product.estDisponible && (
+            <span className="rounded-full bg-[var(--bg)]/85 backdrop-blur px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-medium text-[var(--ink-muted)] border border-[var(--border)]">
+              Épuisé
+            </span>
+          )}
+          {promoLabel && product.estDisponible && (
+            <span className="rounded-full bg-[var(--gold)] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold text-[#0e0b08]">
+              {promoLabel}
+            </span>
+          )}
+          {product.is3dEnabled && (
+            <span className="hidden sm:inline-flex rounded-full bg-[var(--bg)]/80 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-[var(--gold)] border border-[var(--border-strong)]">
+              3D
+            </span>
+          )}
+        </div>
+      </Link>
+
+      <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5 sm:gap-4">
+        <div>
+          <div className="flex items-center justify-between gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[var(--ink-soft)]">
+            <span className="truncate">
+              {product.collection?.nom ??
+                product.categorie?.nom ??
+                PRODUCT_TYPE_LABELS[product.type]}
+            </span>
+            <span className="hidden sm:inline shrink-0">
+              {GENDER_LABELS[product.gender]}
+            </span>
+          </div>
+
+          <Link
+            href={`/produit/${product.slug}`}
+            className="mt-1 block font-serif text-[15px] sm:text-xl leading-snug text-[var(--ink)] group-hover:text-[var(--gold)] transition-colors line-clamp-2"
+          >
+            {product.nom}
+          </Link>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+          <div className="min-w-0">
+            <div className="text-xs sm:text-base font-semibold text-[var(--gold)] whitespace-nowrap">
+              {formatFcfa(product.effectivePrice, settings.currency)}
+            </div>
+            {product.compareAt && product.compareAt > product.effectivePrice && (
+              <div className="text-[11px] sm:text-xs text-[var(--ink-soft)] line-through whitespace-nowrap">
+                {formatFcfa(product.compareAt, settings.currency)}
+              </div>
+            )}
+          </div>
+
+          {product.estDisponible ? (
+            <button
+              type="button"
+              onClick={() =>
+                addProduct({
+                  produitId: product.id,
+                  nom: product.nom,
+                  slug: product.slug,
+                  unitPrice: product.effectivePrice,
+                  compareAt: product.compareAt,
+                  imageUrl: imgUrl,
+                  quantite: 1,
+                })
+              }
+              aria-label={`Ajouter ${product.nom} au panier`}
+              className="btn-ghost !min-h-9 h-9 w-9 sm:w-auto sm:h-auto !p-0 sm:!py-2 sm:!px-3.5 text-xs shrink-0"
+            >
+              <ShoppingBag className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Ajouter</span>
+            </button>
+          ) : (
+            <Link
+              href={`/produit/${product.slug}`}
+              aria-label={`Être prévenu pour ${product.nom}`}
+              className="btn-ghost !min-h-9 h-9 w-9 sm:w-auto sm:h-auto !p-0 sm:!py-2 sm:!px-3.5 text-xs shrink-0"
+            >
+              <Bell className="h-3.5 w-3.5 text-[var(--gold)]" />
+              <span className="hidden sm:inline">Prévenir</span>
+            </Link>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
