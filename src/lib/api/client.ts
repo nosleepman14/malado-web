@@ -49,14 +49,14 @@ async function tryRefreshAccessToken(): Promise<string | null> {
   if (refreshPromise) return refreshPromise;
   const { refreshToken, updateTokens, clearSession } =
     useCustomerAuthStore.getState();
-  if (!refreshToken) return null;
 
   refreshPromise = (async () => {
     try {
       const res = await fetch(`${getPublicApiBaseUrl()}/auth/refresh`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken }),
+        body: JSON.stringify(refreshToken ? { refreshToken } : {}),
       });
       if (!res.ok) {
         clearSession();
@@ -75,6 +75,13 @@ async function tryRefreshAccessToken(): Promise<string | null> {
   })();
 
   return refreshPromise;
+}
+
+export async function rehydrateCustomerSession(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  const { accessToken } = useCustomerAuthStore.getState();
+  if (accessToken) return;
+  await tryRefreshAccessToken();
 }
 
 async function requestJson<T>(
@@ -98,6 +105,7 @@ async function requestJson<T>(
 
   const res = await fetch(`${base}${path}`, {
     ...rest,
+    credentials: 'include',
     headers: mergedHeaders,
   });
 
@@ -223,7 +231,8 @@ export const storefrontApi = {
     ),
 
   createReview: (payload: {
-    produitId: string;
+    produitId?: string;
+    commandeId?: string;
     authorName?: string;
     authorCity?: string;
     rating: number;
