@@ -8,6 +8,7 @@ import { Header } from '@/components/storefront/Header';
 import { MobileBottomNav } from '@/components/storefront/MobileBottomNav';
 import { WelcomeOverlay } from '@/components/storefront/WelcomeOverlay';
 import { WhatsAppFab } from '@/components/storefront/WhatsAppFab';
+import { rehydrateCustomerSession } from '@/lib/api/client';
 import { applyThemeToDocument, useThemeStore } from '@/stores/useThemeStore';
 
 export function StorefrontShell({ children }: { children: React.ReactNode }) {
@@ -16,6 +17,10 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     applyThemeToDocument(theme);
   }, [theme]);
+
+  useEffect(() => {
+    void rehydrateCustomerSession();
+  }, []);
 
   return (
     <>
