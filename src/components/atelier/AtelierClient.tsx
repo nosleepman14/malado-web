@@ -86,7 +86,10 @@ export function AtelierClient({ products }: { products: PublicProduct[] }) {
   const [dialIdx, setDialIdx] = useState(0);
   const [caseIdx, setCaseIdx] = useState(0);
   const [strapIdx, setStrapIdx] = useState(0);
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [autoRotate, setAutoRotate] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
   const [mobileTouch3D, setMobileTouch3D] = useState(false);
   const [inscription, setInscription] = useState('');
 
