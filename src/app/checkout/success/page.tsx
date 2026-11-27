@@ -1,4 +1,4 @@
-import { CheckCircle2, MessageCircle, ShoppingBag, User } from 'lucide-react';
+import { CheckCircle2, MessageCircle, ShoppingBag, Star, User } from 'lucide-react';
 import Link from 'next/link';
 import { fetchPublicSettingsServer } from '@/lib/api/server';
 import { sanitizeStoreWhatsappUrl } from '@/lib/whatsapp';
@@ -18,9 +18,13 @@ export default async function CheckoutSuccessPage({
   searchParams,
 }: CheckoutSuccessPageProps) {
   const sp = await searchParams;
+  const orderId = readParam(sp.id);
   const orderNumber = readParam(sp.order);
   const pendingPay = readParam(sp.pendingPay);
   const waFromOrder = readParam(sp.wa);
+  const reviewHref = orderId
+    ? `/avis?commande=${encodeURIComponent(orderId)}${orderNumber ? `&order=${encodeURIComponent(orderNumber)}` : ''}`
+    : '/avis';
 
   const settings = await fetchPublicSettingsServer();
   const whatsappLink = sanitizeStoreWhatsappUrl(
@@ -63,6 +67,11 @@ export default async function CheckoutSuccessPage({
             <MessageCircle className="h-4 w-4" />
             <span>Confirmer sur WhatsApp</span>
           </a>
+
+          <Link href={reviewHref} className="btn-ghost text-xs">
+            <Star className="h-4 w-4 text-[var(--gold)]" />
+            <span>Donner mon avis</span>
+          </Link>
 
           <Link href="/compte" className="btn-ghost text-xs">
             <User className="h-4 w-4 text-[var(--gold)]" />
