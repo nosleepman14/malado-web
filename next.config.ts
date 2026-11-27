@@ -24,7 +24,7 @@ const SECURITY_HEADERS = [
       "base-uri 'self'",
       "frame-ancestors 'none'",
       "object-src 'none'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://connect.facebook.net",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https: http://localhost:*",
@@ -63,6 +63,35 @@ const nextConfig: NextConfig = {
         hostname: 'localhost',
       },
     ],
+  },
+  async redirects() {
+    return [
+      {
+        source: '/product/:slug',
+        destination: '/produit/:slug',
+        permanent: true,
+      },
+      {
+        source: '/categorie-produit/:slug',
+        destination: '/boutique?category=:slug',
+        permanent: true,
+      },
+      {
+        source: '/categorie/:slug',
+        destination: '/boutique?category=:slug',
+        permanent: true,
+      },
+      {
+        source: '/shop',
+        destination: '/boutique',
+        permanent: true,
+      },
+      {
+        source: '/mon-compte',
+        destination: '/compte',
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [
