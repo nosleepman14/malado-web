@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, Inter, JetBrains_Mono } from 'next/font/google';
+import { TrackingScripts } from '@/components/analytics/TrackingScripts';
 import { StorefrontProvider } from '@/components/storefront/StorefrontContext';
 import { StorefrontShell } from '@/components/storefront/StorefrontShell';
 import {
@@ -8,6 +9,7 @@ import {
   fetchPublicSettingsServer,
 } from '@/lib/api/server';
 import { getSiteUrl } from '@/lib/env';
+import { serializeJsonLd } from '@/lib/format';
 import './globals.css';
 
 const inter = Inter({
@@ -47,6 +49,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = getSiteUrl();
   return {
     metadataBase: new URL(siteUrl),
+    alternates: {
+      canonical: './',
+    },
     title: {
       default: `${storeName} — ${tagline}`,
       template: `%s · ${storeName}`,
@@ -76,6 +81,36 @@ export default async function RootLayout({
     fetchCollectionsServer(),
   ]);
 
+  const siteUrl = getSiteUrl();
+  const orgJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        name: settings.storeName?.trim() || 'MALADO',
+        url: siteUrl,
+        logo: `${siteUrl}/brand/logo.png`,
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: settings.whatsappPhone || '+221773558383',
+          contactType: 'customer service',
+          areaServed: ['SN', 'FR', 'US', 'CA'],
+          availableLanguage: ['French'],
+        },
+      },
+      {
+        '@type': 'WebSite',
+        name: settings.storeName?.trim() || 'MALADO',
+        url: siteUrl,
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${siteUrl}/boutique?q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    ],
+  };
+
   return (
     <html
       lang="fr"
@@ -84,6 +119,11 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(orgJsonLd) }}
+        />
+        <TrackingScripts />
         <StorefrontProvider
           settings={settings}
           categories={categories}

@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: 'Finaliser votre commande',
   description:
     'Livraison Dakar, régions du Sénégal ou Diaspora, paiement Wave, Orange Money, Mixx by Yas ou Carte.',
+  robots: { index: false, follow: false },
 };
 
 export default async function CheckoutPage() {

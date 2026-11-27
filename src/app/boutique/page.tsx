@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: 'Boutique — Garde-temps & Créations',
   description:
     'Parcourez les montres, bracelets, sacs et coffrets de la Maison Malado Dakar.',
+  alternates: {
+    canonical: '/boutique',
+  },
 };
 
 interface BoutiquePageProps {

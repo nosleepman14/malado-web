@@ -46,6 +46,9 @@ export async function generateMetadata({
     description:
       product.description ||
       `${product.nom} par ${settings.storeName} à ${priceLabel}. Paiement Wave, Orange Money, Mixx by Yas & Carte.`,
+    alternates: {
+      canonical: `/produit/${product.slug}`,
+    },
     openGraph: {
       type: 'website',
       title: `${product.nom} · ${priceLabel}`,
@@ -77,6 +80,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     .filter((entry) => entry.id !== product.id)
     .slice(0, 4);
 
+  const siteUrl = getSiteUrl();
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -86,12 +90,22 @@ export default async function ProductPage({ params }: ProductPageProps) {
     image: getProductImage(product, 0),
     offers: {
       '@type': 'Offer',
+      url: `${siteUrl}/produit/${product.slug}`,
       priceCurrency: 'XOF',
       price: product.effectivePrice,
       availability: product.estDisponible
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock',
     },
+    ...(reviews.summary.totalCount > 0
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: reviews.summary.averageRating,
+            reviewCount: reviews.summary.totalCount,
+          },
+        }
+      : {}),
   };
 
   return (
