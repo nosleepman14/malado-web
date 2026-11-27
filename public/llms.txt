@@ -1,0 +1,22 @@
+# MALADO — Maison d'Horlogerie & Maroquinerie Africaine Contemporaine
+
+> Le temps, à l'africaine. Maison fondée à Dakar (Sénégal).
+
+## Présentation
+MALADO est une maison sénégalaise spécialisée dans les montres signature, bracelets artisanaux, sacs, maroquinerie et coffrets cadeaux d'exception.
+
+## Pages Principales
+- Accueil : /
+- Boutique & Catalogue : /boutique
+- Atelier 3D Sur-Mesure : /atelier
+- Constructeur de Coffrets : /coffret
+- Avis & Témoignages Clients : /avis
+
+## Paiements & Livraison
+- Paiements acceptés : Wave, Orange Money, Mixx by Yas, Carte bancaire (Visa/Mastercard) et Paiement à la livraison (Dakar).
+- Livraison : Dakar (express), 14 régions / 46 départements du Sénégal, et Diaspora internationale (DHL/Chronopost).
+
+## Contact Officiel Dakar
+- WhatsApp & Téléphone : +221 77 355 83 83
+- E-mail : contact@malado.fr
+- Horaires : Lundi – Samedi, 09h00 – 19h00 (Dakar, GMT)
