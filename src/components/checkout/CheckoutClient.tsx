@@ -135,6 +135,33 @@ export function CheckoutClient({
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
 
   const subtotal = computeCartSubtotal(items);
+
+  useEffect(() => {
+    const cleanEmail = customerEmail.trim();
+    const cleanPhone = customerPhone.trim();
+    if (items.length === 0 || (!cleanEmail.includes('@') && cleanPhone.length < 8)) {
+      return;
+    }
+    const sessionKey = useCartStore.getState().sessionKey;
+    if (!sessionKey) return;
+    const timer = window.setTimeout(() => {
+      void storefrontApi
+        .syncCart({
+          sessionKey,
+          customerName: customerName.trim() || undefined,
+          customerEmail: cleanEmail.includes('@') ? cleanEmail : undefined,
+          customerPhone: cleanPhone.length >= 8 ? cleanPhone : undefined,
+          items: items.map((item) => ({
+            nom: item.nom,
+            quantite: item.quantite,
+            unitPrice: item.unitPrice,
+          })),
+          subtotalAmount: subtotal,
+        })
+        .catch(() => undefined);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [customerEmail, customerName, customerPhone, items, subtotal]);
   const promoDiscount = promoResult?.discountAmount ?? 0;
   const subtotalAfterPromo = Math.max(0, subtotal - promoDiscount);
 
@@ -349,6 +376,10 @@ export function CheckoutClient({
       });
 
       const order = await storefrontApi.createOrder(payload);
+      const cartSessionKey = useCartStore.getState().sessionKey;
+      if (cartSessionKey) {
+        void storefrontApi.markCartConverted(cartSessionKey).catch(() => undefined);
+      }
 
       if (paymentMethod !== 'COD') {
         try {
