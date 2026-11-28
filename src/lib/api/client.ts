@@ -210,6 +210,25 @@ export const storefrontApi = {
       body: JSON.stringify(payload),
     }),
 
+  syncCart: (payload: {
+    sessionKey: string;
+    customerName?: string;
+    customerEmail?: string;
+    customerPhone?: string;
+    items: Array<{ nom: string; quantite: number; unitPrice: number }>;
+    subtotalAmount: number;
+  }) =>
+    requestJson<{ synced: boolean }>('/cart/sync', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
+  markCartConverted: (sessionKey: string) =>
+    requestJson<{ converted: boolean }>('/cart/converted', {
+      method: 'POST',
+      body: JSON.stringify({ sessionKey }),
+    }),
+
   initiatePayment: (payload: { commandeId: string; method?: PaymentMethod }) =>
     requestJson<PaymentInitiationResponse>('/payments/initiate', {
       method: 'POST',

@@ -107,7 +107,15 @@ export function buildCustomCoffretCartKey(params: {
   return `custom-coffret:${params.tier}:${sig}:${msg}`;
 }
 
+function createSessionKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `malado-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 interface CartState {
+  sessionKey: string;
   items: CartItem[];
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
@@ -124,6 +132,7 @@ interface CartState {
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
+      sessionKey: createSessionKey(),
       items: [],
       drawerOpen: false,
       setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
@@ -266,7 +275,10 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: 'malado-web-cart',
-      partialize: (state) => ({ items: state.items }),
+      partialize: (state) => ({
+        items: state.items,
+        sessionKey: state.sessionKey,
+      }),
     },
   ),
 );
