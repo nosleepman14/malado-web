@@ -1,28 +1,17 @@
 import type { Metadata } from 'next';
 import { CoffretBuilderClient } from '@/components/coffret/CoffretBuilderClient';
-import {
-  fetchCoffretsServer,
-  fetchProductsServer,
-} from '@/lib/api/server';
+import { fetchCoffretsServer } from '@/lib/api/server';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Coffrets Prestige & Sur Mesure',
+  title: 'Coffrets Prestige',
   description:
-    'Composez votre coffret cadeau horloger Malado avec remises automatiques et écrin personnalisé.',
+    'Découvrez les coffrets cadeaux horlogers et maroquinerie composés par la Maison Malado.',
 };
 
 export default async function CoffretPage() {
-  const [coffrets, productsRes] = await Promise.all([
-    fetchCoffretsServer(),
-    fetchProductsServer({ limit: 100, estDisponible: 'true' }),
-  ]);
+  const coffrets = await fetchCoffretsServer();
 
-  return (
-    <CoffretBuilderClient
-      coffrets={coffrets}
-      products={productsRes.items}
-    />
-  );
+  return <CoffretBuilderClient coffrets={coffrets} />;
 }
