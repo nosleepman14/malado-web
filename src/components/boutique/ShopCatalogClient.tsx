@@ -98,7 +98,7 @@ export function ShopCatalogClient({
   const [filtersDrawerOpen, setFiltersDrawerOpen] = useState(false);
   const isFirstRender = useRef(true);
 
-  const syncUrlAndFetch = async (next: ShopFilters) => {
+  const syncUrlAndFetch = async (next: ShopFilters, scrollToTop = false) => {
     const sp = new URLSearchParams();
     if (next.search) sp.set('search', next.search);
     if (next.category) sp.set('category', next.category);
@@ -126,6 +126,11 @@ export function ShopCatalogClient({
         limit: 12,
       });
       setData(res);
+      if (scrollToTop && typeof window !== 'undefined') {
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -169,10 +174,11 @@ export function ShopCatalogClient({
       page: patch.page ?? 1,
     };
     setFilters(next);
-    void syncUrlAndFetch(next);
-    if (patch.page !== undefined && typeof window !== 'undefined') {
+    const isPageChange = patch.page !== undefined;
+    if (isPageChange && typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    void syncUrlAndFetch(next, isPageChange);
   };
 
   const resetFilters = () => {
