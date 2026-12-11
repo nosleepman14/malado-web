@@ -111,6 +111,9 @@ export function ShopCatalogClient({
     };
     setFilters(next);
     void syncUrlAndFetch(next);
+    if (patch.page !== undefined && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const resetFilters = () => {
