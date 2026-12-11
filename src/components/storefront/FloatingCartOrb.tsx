@@ -1,6 +1,7 @@
 'use client';
 
-import { GripVertical, ShoppingBag, Sparkles } from 'lucide-react';
+import { GripVertical, ShoppingCart, Sparkles } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import {
   type PointerEvent as ReactPointerEvent,
   useEffect,
@@ -29,8 +30,15 @@ export interface ViewportBounds {
 export const FLOATING_CART_STORAGE_KEY = 'malado-floating-cart-pos-v1';
 const ORB_WIDTH = 176;
 const ORB_HEIGHT = 56;
+const MOBILE_ORB_SIZE = 52;
 const VIEWPORT_MARGIN = 12;
 const DRAG_THRESHOLD_PX = 6;
+
+function getOrbSize(viewportWidth: number): { width: number; height: number } {
+  return viewportWidth < 768
+    ? { width: MOBILE_ORB_SIZE, height: MOBILE_ORB_SIZE }
+    : { width: ORB_WIDTH, height: ORB_HEIGHT };
+}
 
 const emptySubscribe = () => () => {};
 
@@ -88,16 +96,19 @@ export function snapFloatingOrbToEdge(
 
 function getDefaultPosition(viewport: ViewportBounds): FloatingOrbPosition {
   const isMobile = viewport.width < 768;
+  const orbSize = getOrbSize(viewport.width);
   return clampFloatingOrbPosition(
     {
-      x: viewport.width - ORB_WIDTH - VIEWPORT_MARGIN,
+      x: viewport.width - orbSize.width - VIEWPORT_MARGIN,
       y: isMobile ? viewport.height - 210 : viewport.height - 140,
     },
     viewport,
+    orbSize,
   );
 }
 
 export function FloatingCartOrb() {
+  const pathname = usePathname();
   const { settings } = useStorefront();
   const items = useCartStore((s) => s.items);
   const drawerOpen = useCartStore((s) => s.drawerOpen);
@@ -150,6 +161,7 @@ export function FloatingCartOrb() {
           initial = clampFloatingOrbPosition(
             { x: parsed.x, y: parsed.y },
             viewport,
+            getOrbSize(viewport.width),
           );
         }
       }
@@ -164,9 +176,10 @@ export function FloatingCartOrb() {
         width: window.innerWidth,
         height: window.innerHeight,
       };
+      const orbSize = getOrbSize(nextViewport.width);
       setPosition((prev) =>
         prev
-          ? clampFloatingOrbPosition(prev, nextViewport)
+          ? snapFloatingOrbToEdge(prev, nextViewport, orbSize)
           : getDefaultPosition(nextViewport),
       );
     };
@@ -177,7 +190,9 @@ export function FloatingCartOrb() {
     };
   }, [mounted]);
 
-  if (!mounted || drawerOpen || !position) return null;
+  if (!mounted || drawerOpen || !position || pathname?.startsWith('/checkout')) {
+    return null;
+  }
 
   const count = selectCartCount(items);
   const subtotal = selectCartSubtotal(items);
@@ -215,6 +230,7 @@ export function FloatingCartOrb() {
         y: dragStateRef.current.originY + dy,
       },
       viewport,
+      getOrbSize(viewport.width),
     );
     setPosition(nextPos);
   };
@@ -238,7 +254,11 @@ export function FloatingCartOrb() {
 
     setPosition((prev) => {
       const current = prev ?? getDefaultPosition(viewport);
-      const snapped = snapFloatingOrbToEdge(current, viewport);
+      const snapped = snapFloatingOrbToEdge(
+        current,
+        viewport,
+        getOrbSize(viewport.width),
+      );
       try {
         window.sessionStorage.setItem(
           FLOATING_CART_STORAGE_KEY,
@@ -274,7 +294,7 @@ export function FloatingCartOrb() {
         transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
         touchAction: 'none',
       }}
-      className={`fixed top-0 left-0 z-40 select-none group flex items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/90 backdrop-blur-xl px-3.5 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.48)] ring-1 ring-[var(--gold)]/30 hover:ring-[var(--gold)]/70 ${
+      className={`fixed top-0 left-0 z-40 select-none group flex items-center justify-center md:justify-start gap-0 md:gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/90 backdrop-blur-xl p-1.5 md:px-3.5 md:py-2 shadow-[0_12px_36px_rgba(0,0,0,0.48)] ring-1 ring-[var(--gold)]/30 hover:ring-[var(--gold)]/70 ${
         isDragging
           ? 'cursor-grabbing scale-105 shadow-[0_18px_46px_rgba(212,168,83,0.32)]'
           : 'cursor-grab transition-transform duration-200 ease-out'
@@ -282,17 +302,17 @@ export function FloatingCartOrb() {
     >
       <GripVertical
         aria-hidden="true"
-        className="h-3.5 w-3.5 text-[var(--ink-soft)] group-hover:text-[var(--gold)] transition-colors shrink-0"
+        className="hidden md:block h-3.5 w-3.5 text-[var(--ink-soft)] group-hover:text-[var(--gold)] transition-colors shrink-0"
       />
 
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#e7c67e] via-[var(--gold)] to-[#9a7129] text-[#0e0b08] shadow-inner">
-        <ShoppingBag className="h-4 w-4" />
+      <span className="relative flex h-10 w-10 md:h-9 md:w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#e7c67e] via-[var(--gold)] to-[#9a7129] text-[#0e0b08] shadow-inner">
+        <ShoppingCart className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />
         <span className="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-[var(--bg)] bg-[#0e0b08] px-1 text-[10px] font-bold text-[var(--gold)]">
           {count}
         </span>
       </span>
 
-      <span className="flex flex-col items-start leading-tight pr-1 min-w-0">
+      <span className="hidden md:flex flex-col items-start leading-tight pr-1 min-w-0">
         <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] text-[var(--gold)] font-semibold">
           <Sparkles className="h-2.5 w-2.5" />
           <span>Mon Écrin</span>
