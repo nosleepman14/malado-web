@@ -18,6 +18,7 @@ const eslintConfig = [
       'dist/**',
       'coverage/**',
       'next-env.d.ts',
+      'public/draco/**',
     ],
   },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
