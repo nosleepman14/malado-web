@@ -29,7 +29,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
       : null;
 
   return (
-    <article className="card card-hover overflow-hidden flex flex-col group">
+    <article className="card card-hover h-full w-full overflow-hidden flex flex-col group">
       <Link
         href={`/produit/${product.slug}`}
         className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-elev-2)] block"
@@ -76,7 +76,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
 
           <Link
             href={`/produit/${product.slug}`}
-            className="mt-1 block font-serif text-[15px] sm:text-xl leading-snug text-[var(--ink)] group-hover:text-[var(--gold)] transition-colors line-clamp-2"
+            className="mt-1 block font-serif text-[15px] sm:text-xl leading-snug text-[var(--ink)] group-hover:text-[var(--gold)] transition-colors line-clamp-2 min-h-[2.6em]"
           >
             {product.nom}
           </Link>

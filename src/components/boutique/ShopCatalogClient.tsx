@@ -72,7 +72,7 @@ function ShowcaseRail({ title, eyebrow, items, onSeeAll }: ShowcaseRailProps) {
         {items.map((product) => (
           <div
             key={product.id}
-            className="w-[44vw] min-w-[160px] max-w-[235px] sm:w-[220px] md:w-[240px] shrink-0 snap-start"
+            className="flex w-[44vw] min-w-[160px] max-w-[235px] sm:w-[220px] md:w-[240px] shrink-0 snap-start"
           >
             <ProductCard product={product} />
           </div>
