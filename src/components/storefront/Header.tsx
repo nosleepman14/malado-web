@@ -1,16 +1,14 @@
 'use client';
 
 import {
-  Menu,
   ShoppingBag,
   Sparkles,
   User,
-  X,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useStorefront } from '@/components/storefront/StorefrontContext';
 import { ThemeSwitcher } from '@/components/storefront/ThemeSwitcher';
 import { selectCartCount, useCartStore } from '@/stores/useCartStore';
@@ -31,7 +29,6 @@ export function Header() {
   const items = useCartStore((s) => s.items);
   const setDrawerOpen = useCartStore((s) => s.setDrawerOpen);
   const user = useCustomerAuthStore((s) => s.user);
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -71,17 +68,6 @@ export function Header() {
 
       <div className="container-x h-14 sm:h-16 md:h-[74px] flex items-center justify-between gap-2 sm:gap-4">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden h-9 w-9 shrink-0 rounded-full border border-[var(--border)] flex items-center justify-center text-[var(--ink)]"
-            aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-menu"
-          >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
-
           <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group min-w-0">
             <div className="relative h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-elev)]">
               <Image
@@ -154,57 +140,6 @@ export function Header() {
           </button>
         </div>
       </div>
-
-      {mobileOpen && (
-        <div
-          id="mobile-nav-menu"
-          className="md:hidden border-t border-[var(--border)] bg-[var(--bg-elev)] px-5 py-4 space-y-2"
-        >
-          {NAV_LINKS.map((link) => {
-            const active =
-              link.href === '/'
-                ? pathname === '/'
-                : pathname.startsWith(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className={`block rounded-xl px-3.5 py-2.5 text-sm ${
-                  active
-                    ? 'bg-[var(--gold)]/15 text-[var(--gold)] font-medium'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-          <Link
-            href="/compte"
-            onClick={() => setMobileOpen(false)}
-            className="block rounded-xl px-3.5 py-2.5 text-sm text-[var(--ink-muted)] hover:text-[var(--ink)]"
-          >
-            Mon compte &amp; Fidélité
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              setDrawerOpen(true);
-            }}
-            className="w-full flex items-center justify-between rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--gold)]"
-          >
-            <span className="inline-flex items-center gap-2">
-              <ShoppingBag className="h-4 w-4" />
-              <span>Ouvrir mon panier</span>
-            </span>
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--gold)] px-1.5 text-[11px] font-bold text-[#0e0b08]">
-              {count}
-            </span>
-          </button>
-        </div>
-      )}
     </header>
   );
 }
