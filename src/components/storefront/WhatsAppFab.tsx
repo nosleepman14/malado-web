@@ -15,6 +15,7 @@ export function WhatsAppFab() {
 
   const hasMobileStickyBar =
     pathname.startsWith('/produit/') || pathname.startsWith('/coffret');
+  const hideOnMobile = pathname.startsWith('/compte');
 
   return (
     <a
@@ -26,7 +27,7 @@ export function WhatsAppFab() {
         hasMobileStickyBar
           ? 'bottom-[132px] lg:bottom-6'
           : 'bottom-[76px] md:bottom-6'
-      } right-3.5 md:right-6 z-40 btn-wa wa-pulse shadow-lg !px-3.5 md:!px-5`}
+      } ${hideOnMobile ? 'hidden md:inline-flex' : 'inline-flex'} right-3.5 md:right-6 z-40 btn-wa wa-pulse shadow-lg !px-3.5 md:!px-5`}
     >
       <MessageCircle className="h-4 w-4" />
       <span className="hidden sm:inline">Conciergerie</span>

@@ -21,6 +21,7 @@
   --gold: #d4a853;
   --gold-bright: #e7c67e;
   --gold-deep: #9c752b;
+  --gold-ink: #0e0b08;
   --terracotta: #cf6f4b;
   --sage: #6a8d73;
   --wa: #25d366;
@@ -42,6 +43,7 @@
   --gold: #825d1d;
   --gold-bright: #9e7328;
   --gold-deep: #6b4b14;
+  --gold-ink: #faf6ef;
   --terracotta: #a04728;
   --sage: #4a6f54;
   --wa: #169c48;
@@ -126,7 +128,7 @@
   padding: 0.78rem 1.55rem;
   border-radius: 999px;
   background: var(--gold);
-  color: #0e0b08;
+  color: var(--gold-ink);
   font-weight: 600;
   font-size: 0.88rem;
   letter-spacing: 0.02em;
@@ -232,7 +234,7 @@
 
 .chip[data-active="true"] {
   background: var(--gold);
-  color: #0e0b08;
+  color: var(--gold-ink);
   border-color: var(--gold);
   font-weight: 600;
 }
