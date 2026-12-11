@@ -38,25 +38,50 @@ export default async function BoutiquePage({ searchParams }: BoutiquePageProps) 
     type: readParam(sp.type),
     gender: readParam(sp.gender),
     estDisponible: readParam(sp.estDisponible),
-    sort: readParam(sp.sort, 'newest'),
+    sort: readParam(sp.sort, 'featured'),
     page: Math.max(1, Number(readParam(sp.page, '1')) || 1),
   };
 
-  const [initialData, categories, collections] = await Promise.all([
-    fetchProductsServer({
-      search: filters.search,
-      category: filters.category,
-      collection: filters.collection,
-      type: filters.type,
-      gender: filters.gender,
-      estDisponible: filters.estDisponible,
-      sort: filters.sort,
-      page: filters.page,
-      limit: 12,
-    }),
-    fetchCategoriesServer(),
-    fetchCollectionsServer(),
-  ]);
+  const isDiscoveryMode =
+    !filters.search &&
+    !filters.category &&
+    !filters.collection &&
+    !filters.type &&
+    !filters.gender &&
+    !filters.estDisponible &&
+    filters.sort === 'featured' &&
+    filters.page === 1;
+
+  const emptyRail = Promise.resolve({
+    items: [],
+    meta: { page: 1, limit: 8, total: 0, totalPages: 0 },
+  });
+
+  const [initialData, categories, collections, featuredRail, bagsRail, watchesRail] =
+    await Promise.all([
+      fetchProductsServer({
+        search: filters.search,
+        category: filters.category,
+        collection: filters.collection,
+        type: filters.type,
+        gender: filters.gender,
+        estDisponible: filters.estDisponible,
+        sort: filters.sort,
+        page: filters.page,
+        limit: 12,
+      }),
+      fetchCategoriesServer(),
+      fetchCollectionsServer(),
+      isDiscoveryMode
+        ? fetchProductsServer({ sort: 'featured', estDisponible: 'true', limit: 8 })
+        : emptyRail,
+      isDiscoveryMode
+        ? fetchProductsServer({ type: 'SAC', estDisponible: 'true', limit: 8 })
+        : emptyRail,
+      isDiscoveryMode
+        ? fetchProductsServer({ type: 'MONTRE', estDisponible: 'true', limit: 8 })
+        : emptyRail,
+    ]);
 
   return (
     <ShopCatalogClient
@@ -64,6 +89,11 @@ export default async function BoutiquePage({ searchParams }: BoutiquePageProps) 
       categories={categories}
       collections={collections}
       initialFilters={filters}
+      showcase={{
+        featured: featuredRail.items,
+        bags: bagsRail.items,
+        watches: watchesRail.items,
+      }}
     />
   );
 }

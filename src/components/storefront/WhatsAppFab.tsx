@@ -15,7 +15,8 @@ export function WhatsAppFab() {
 
   const hasMobileStickyBar =
     pathname.startsWith('/produit/') || pathname.startsWith('/coffret');
-  const hideOnMobile = pathname.startsWith('/compte');
+  const hideOnMobile =
+    pathname.startsWith('/compte') || pathname.startsWith('/boutique');
 
   return (
     <a
