@@ -5,22 +5,32 @@ import { fetchProductsServer } from '@/lib/api/server';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Atelier 3D Malado Fusion',
+  title: 'Atelier 3D Sur Mesure — Maroquinerie & Gravure Horlogère',
   description:
-    'Visualisez et configurez votre montre Malado Fusion en 3D : cadran, boîtier, bracelet et gravure.',
+    'Personnalisez votre sac Malado en 3D (cuir grainé, lisse, croco, bouclerie et monogramme à chaud) ou gravez votre nom au dos de votre montre.',
 };
 
 export default async function AtelierPage() {
-  const watchesRes = await fetchProductsServer({
-    type: 'MONTRE',
-    limit: 20,
-    estDisponible: 'true',
-  });
+  const [bagsRes, maroqRes, watchesRes] = await Promise.all([
+    fetchProductsServer({
+      type: 'SAC',
+      limit: 24,
+      estDisponible: 'true',
+    }),
+    fetchProductsServer({
+      type: 'MAROQUINERIE',
+      limit: 12,
+      estDisponible: 'true',
+    }),
+    fetchProductsServer({
+      type: 'MONTRE',
+      limit: 24,
+      estDisponible: 'true',
+    }),
+  ]);
 
-  const fallbackRes =
-    watchesRes.items.length > 0
-      ? watchesRes
-      : await fetchProductsServer({ limit: 20, estDisponible: 'true' });
+  const bags = [...bagsRes.items, ...maroqRes.items];
+  const watches = watchesRes.items;
 
-  return <AtelierClient products={fallbackRes.items} />;
+  return <AtelierClient bags={bags} watches={watches} />;
 }
