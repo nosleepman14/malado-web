@@ -39,9 +39,7 @@ export function Header() {
   const displayName = mounted ? user?.profile?.firstName : null;
   const storeName = settings.storeName?.trim() || 'MALADO';
   const showSearchBar =
-    pathname === '/' ||
-    pathname.startsWith('/boutique') ||
-    pathname.startsWith('/produit');
+    pathname === '/' || pathname.startsWith('/produit');
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
