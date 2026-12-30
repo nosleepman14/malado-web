@@ -89,7 +89,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
         </button>
       </div>
 
-      <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5 sm:gap-4">
+      <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col gap-2">
         <div>
           <div className="flex items-center justify-between gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[var(--ink-soft)]">
             <span className="truncate">
@@ -104,19 +104,19 @@ export function ProductCard({ product }: { product: PublicProduct }) {
 
           <Link
             href={`/produit/${product.slug}`}
-            className="mt-1 block font-serif text-[15px] sm:text-xl leading-snug text-[var(--ink)] group-hover:text-[var(--gold)] transition-colors line-clamp-2 min-h-[2.6em]"
+            className="mt-0.5 block font-serif text-[15px] sm:text-lg leading-snug text-[var(--ink)] group-hover:text-[var(--gold)] transition-colors line-clamp-2"
           >
             {product.nom}
           </Link>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
           <div className="min-w-0">
-            <div className="text-xs sm:text-base font-semibold text-[var(--gold)] whitespace-nowrap">
+            <div className="text-xs sm:text-sm font-semibold text-[var(--gold)] whitespace-nowrap">
               {formatFcfa(product.effectivePrice, settings.currency)}
             </div>
             {product.compareAt && product.compareAt > product.effectivePrice && (
-              <div className="text-[11px] sm:text-xs text-[var(--ink-soft)] line-through whitespace-nowrap">
+              <div className="text-[11px] text-[var(--ink-soft)] line-through whitespace-nowrap">
                 {formatFcfa(product.compareAt, settings.currency)}
               </div>
             )}
@@ -137,19 +137,19 @@ export function ProductCard({ product }: { product: PublicProduct }) {
                 })
               }
               aria-label={`Ajouter ${product.nom} au panier`}
-              className="btn-ghost !min-h-9 h-9 w-9 sm:w-auto sm:h-auto !p-0 sm:!py-2 sm:!px-3.5 text-xs shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold)] hover:opacity-90 px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold text-[var(--gold-ink)] transition-opacity cursor-pointer shrink-0"
             >
-              <ShoppingBag className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Ajouter</span>
+              <ShoppingBag className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <span>Ajouter</span>
             </button>
           ) : (
             <Link
               href={`/produit/${product.slug}`}
               aria-label={`Être prévenu pour ${product.nom}`}
-              className="btn-ghost !min-h-9 h-9 w-9 sm:w-auto sm:h-auto !p-0 sm:!py-2 sm:!px-3.5 text-xs shrink-0"
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium text-[var(--ink)] hover:border-[var(--gold)] transition-colors shrink-0"
             >
-              <Bell className="h-3.5 w-3.5 text-[var(--gold)]" />
-              <span className="hidden sm:inline">Prévenir</span>
+              <Bell className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[var(--gold)]" />
+              <span>Prévenir</span>
             </Link>
           )}
         </div>

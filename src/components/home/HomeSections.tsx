@@ -6,13 +6,12 @@ import {
   Gift,
   Heart,
   ShoppingBag,
-  SlidersHorizontal,
   Sparkles,
   Star,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { useStorefront } from '@/components/storefront/StorefrontContext';
 import { TrustBar } from '@/components/storefront/TrustBar';
@@ -46,8 +45,6 @@ type MarketplaceTab =
   | 'ACCESSORIES'
   | 'ATELIER_3D'
   | 'FAVORITES';
-
-type SortOption = 'newest' | 'price_asc' | 'price_desc';
 
 const emptySubscribe = () => () => {};
 
@@ -88,28 +85,28 @@ export function HomeSections({
   );
 
   const [activeTab, setActiveTab] = useState<MarketplaceTab>('ALL');
-  const [sortBy, setSortBy] = useState<SortOption>('newest');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'FAVORITES') {
+      setActiveTab('FAVORITES');
+    }
+  }, []);
 
   const filteredProducts = useMemo(() => {
     const tabConfig = MARKETPLACE_TABS.find((t) => t.id === activeTab);
-    let list = products;
-
     if (activeTab === 'ATELIER_3D') {
-      list = products.filter((p) => p.is3dEnabled);
-    } else if (activeTab === 'FAVORITES') {
-      list = products.filter((p) => wishlistIds.includes(p.id));
-    } else if (tabConfig?.types) {
-      list = products.filter((p) => tabConfig.types!.includes(p.type));
+      return products.filter((p) => p.is3dEnabled);
     }
-
-    if (sortBy === 'price_asc') {
-      return [...list].sort((a, b) => a.effectivePrice - b.effectivePrice);
+    if (activeTab === 'FAVORITES') {
+      return products.filter((p) => wishlistIds.includes(p.id));
     }
-    if (sortBy === 'price_desc') {
-      return [...list].sort((a, b) => b.effectivePrice - a.effectivePrice);
+    if (tabConfig?.types) {
+      return products.filter((p) => tabConfig.types!.includes(p.type));
     }
-    return list;
-  }, [activeTab, products, sortBy, wishlistIds]);
+    return products;
+  }, [activeTab, products, wishlistIds]);
 
   const savedCount = mounted ? wishlistIds.length : 0;
 
@@ -156,23 +153,13 @@ export function HomeSections({
             </Link>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 ml-auto">
-            <select
-              aria-label="Trier les pièces"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs text-[var(--ink)] focus:outline-none focus:border-[var(--gold)] cursor-pointer"
-            >
-              <option value="newest">Nouveautés</option>
-              <option value="price_asc">Prix croissant</option>
-              <option value="price_desc">Prix décroissant</option>
-            </select>
+          <div className="hidden sm:flex items-center gap-2 shrink-0 ml-auto">
             <Link
               href="/boutique"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] hover:border-[var(--gold)] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] hover:border-[var(--gold)] transition-colors"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--gold)]" />
               <span>Catalogue complet</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[var(--gold)]" />
             </Link>
           </div>
         </div>

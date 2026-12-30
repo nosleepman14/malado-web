@@ -17,6 +17,7 @@ import {
 import Link from 'next/link';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useStorefront } from '@/components/storefront/StorefrontContext';
+import { ThemeSwitcher } from '@/components/storefront/ThemeSwitcher';
 import { ApiError, storefrontApi } from '@/lib/api/client';
 import {
   formatDateFr,
@@ -997,6 +998,18 @@ export function AccountClient() {
             </>
           )}
         </div>
+
+        <div className="card p-4 flex items-center justify-between gap-4">
+          <div>
+            <div className="text-xs font-medium text-[var(--ink)]">
+              Apparence de l’application
+            </div>
+            <div className="text-[11px] text-[var(--ink-muted)]">
+              Choisir entre le mode Ébène (sombre) et Ivoire (clair)
+            </div>
+          </div>
+          <ThemeSwitcher />
+        </div>
       </div>
     );
   }
@@ -1039,14 +1052,17 @@ export function AccountClient() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="btn-ghost !py-2 !px-4 text-xs"
-            >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Déconnexion</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <ThemeSwitcher />
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="btn-ghost !py-2 !px-4 text-xs"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Déconnexion</span>
+              </button>
+            </div>
           </div>
         </div>
 
