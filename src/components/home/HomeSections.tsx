@@ -1,27 +1,27 @@
 'use client';
 
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
-  Award,
   Box,
-  CheckCircle2,
-  Compass,
   Gift,
-  MapPin,
+  Heart,
+  ShoppingBag,
+  SlidersHorizontal,
   Sparkles,
   Star,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { useStorefront } from '@/components/storefront/StorefrontContext';
 import { TrustBar } from '@/components/storefront/TrustBar';
-import { formatFcfa, PRODUCT_TYPE_LABELS } from '@/lib/format';
+import { formatFcfa, getProductImage } from '@/lib/format';
+import { useCartStore } from '@/stores/useCartStore';
+import { useWishlistStore } from '@/stores/useWishlistStore';
 import type {
   CustomerReview,
+  ProductType,
   PublicCategory,
   PublicCoffret,
   PublicCollection,
@@ -34,583 +34,460 @@ interface HomeSectionsProps {
   categories: PublicCategory[];
   collections: PublicCollection[];
   products: PublicProduct[];
+  totalProducts?: number;
   coffrets: PublicCoffret[];
   featuredReviews: CustomerReview[];
 }
+
+type MarketplaceTab =
+  | 'ALL'
+  | 'BAGS'
+  | 'WATCHES'
+  | 'ACCESSORIES'
+  | 'ATELIER_3D'
+  | 'FAVORITES';
+
+type SortOption = 'newest' | 'price_asc' | 'price_desc';
+
+const emptySubscribe = () => () => {};
+
+const MARKETPLACE_TABS: Array<{
+  id: MarketplaceTab;
+  label: string;
+  types?: ProductType[];
+}> = [
+  { id: 'ALL', label: 'Tout' },
+  { id: 'BAGS', label: 'Sacs & Cuir', types: ['SAC', 'MAROQUINERIE'] },
+  { id: 'WATCHES', label: 'Montres', types: ['MONTRE', 'BRACELET_MONTRE'] },
+  {
+    id: 'ACCESSORIES',
+    label: 'Lunettes & Bijoux',
+    types: ['LUNETTES', 'BIJOU', 'CHAUSSURES'],
+  },
+  { id: 'ATELIER_3D', label: 'Atelier 3D' },
+  { id: 'FAVORITES', label: 'Favoris' },
+];
 
 export function HomeSections({
   settings,
   categories,
   collections,
   products,
+  totalProducts,
   coffrets,
   featuredReviews,
 }: HomeSectionsProps) {
   const { settings: ctxSettings } = useStorefront();
   const s = ctxSettings || settings;
-  const rootRef = useRef<HTMLDivElement>(null);
+  const addCoffret = useCartStore((state) => state.addCoffret);
+  const wishlistIds = useWishlistStore((state) => state.productIds);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || !rootRef.current) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const [activeTab, setActiveTab] = useState<MarketplaceTab>('ALL');
+  const [sortBy, setSortBy] = useState<SortOption>('newest');
 
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      gsap.from('.hero-reveal', {
-        y: 28,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 0.8,
-        ease: 'power3.out',
-      });
+  const filteredProducts = useMemo(() => {
+    const tabConfig = MARKETPLACE_TABS.find((t) => t.id === activeTab);
+    let list = products;
 
-      gsap.utils.toArray<HTMLElement>('.reveal-section').forEach((el) => {
-        gsap.from(el, {
-          y: 26,
-          opacity: 0,
-          duration: 0.75,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 86%',
-            once: true,
-          },
-        });
-      });
-    }, rootRef);
+    if (activeTab === 'ATELIER_3D') {
+      list = products.filter((p) => p.is3dEnabled);
+    } else if (activeTab === 'FAVORITES') {
+      list = products.filter((p) => wishlistIds.includes(p.id));
+    } else if (tabConfig?.types) {
+      list = products.filter((p) => tabConfig.types!.includes(p.type));
+    }
 
-    return () => ctx.revert();
-  }, []);
+    if (sortBy === 'price_asc') {
+      return [...list].sort((a, b) => a.effectivePrice - b.effectivePrice);
+    }
+    if (sortBy === 'price_desc') {
+      return [...list].sort((a, b) => b.effectivePrice - a.effectivePrice);
+    }
+    return list;
+  }, [activeTab, products, sortBy, wishlistIds]);
 
-  const heroWatch = products[0] ?? null;
-  const featuredCollections = collections.slice(0, 6);
+  const savedCount = mounted ? wishlistIds.length : 0;
 
   return (
-    <div ref={rootRef}>
-      {/* Hero */}
-      <section className="relative overflow-hidden py-8 sm:py-16 lg:py-24">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[520px] w-[860px] rounded-full bg-[var(--gold)]/10 blur-[120px]"
-        />
-
-        <div className="container-x grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6">
-            <div className="hero-reveal inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-1.5 text-[11px] sm:text-xs text-[var(--gold)]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span className="uppercase tracking-[0.2em]">
-                Maison Malado · Dakar &amp; Diaspora
-              </span>
-            </div>
-
-            <h1 className="hero-reveal display text-4xl sm:text-6xl lg:text-7xl text-[var(--ink)]">
-              Le temps, <br />
-              <span className="gold-text italic">à l’africaine.</span>
-            </h1>
-
-            <p className="hero-reveal max-w-xl text-sm sm:text-lg text-[var(--ink-muted)] leading-relaxed">
-              {s.tagline?.trim() || 'Le temps, à l’africaine.'} Des garde-temps
-              dessinés entre héritage ouest-africain et précision contemporaine,
-              livrés à Dakar, dans toutes les régions du Sénégal et auprès de
-              la diaspora.
-            </p>
-
-            <div className="hero-reveal flex flex-wrap items-center gap-2.5 sm:gap-3.5 pt-1 sm:pt-2">
-              <Link href="/boutique" className="btn-primary w-full sm:w-auto">
-                <span>Explorer la boutique</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-
-              <Link href="/atelier" className="btn-ghost flex-1 sm:flex-none text-xs sm:text-sm">
-                <Box className="h-4 w-4 text-[var(--gold)]" />
-                <span>Atelier 3D</span>
-              </Link>
-
-              <Link href="/coffret" className="btn-ghost flex-1 sm:flex-none text-xs sm:text-sm">
-                <Gift className="h-4 w-4 text-[var(--gold)]" />
-                <span>Coffrets</span>
-              </Link>
-            </div>
-
-            <div className="hero-reveal pt-5 sm:pt-6 grid grid-cols-3 gap-3 sm:gap-4 max-w-lg border-t border-[var(--border)]">
-              <div>
-                <div className="font-serif text-xl sm:text-3xl text-[var(--gold)]">
-                  {collections.length || '100%'}
-                </div>
-                <div className="text-[11px] sm:text-xs text-[var(--ink-soft)] mt-0.5">
-                  {collections.length ? 'Collections actives' : 'Créations Maison'}
-                </div>
-              </div>
-              <div>
-                <div className="font-serif text-xl sm:text-3xl text-[var(--gold)]">
-                  -{s.coffretThreePlusDiscount}%
-                </div>
-                <div className="text-[11px] sm:text-xs text-[var(--ink-soft)] mt-0.5">
-                  Sur coffrets 3+ pièces
-                </div>
-              </div>
-              <div>
-                <div className="font-serif text-xl sm:text-3xl text-[var(--gold)]">
-                  {s.enabledPaymentMethods.length}
-                </div>
-                <div className="text-[11px] sm:text-xs text-[var(--ink-soft)] mt-0.5">
-                  Moyens de paiement
-                </div>
-              </div>
-            </div>
+    <div className="pb-20 md:pb-12">
+      {/* 1. Sticky-adjacent Interactive Category & Sort Bar */}
+      <section className="border-b border-[var(--border)] bg-[var(--bg)]">
+        <div className="container-x py-3 flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="Rayons de la marketplace"
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 max-w-full"
+          >
+            {MARKETPLACE_TABS.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.id)}
+                  data-active={active}
+                  className="chip shrink-0 inline-flex items-center gap-1.5"
+                >
+                  {tab.id === 'FAVORITES' && (
+                    <Heart className="h-3 w-3 text-[var(--gold)]" />
+                  )}
+                  {tab.id === 'ATELIER_3D' && (
+                    <Box className="h-3 w-3 text-[var(--gold)]" />
+                  )}
+                  <span>
+                    {tab.label}
+                    {tab.id === 'FAVORITES' && savedCount > 0
+                      ? ` (${savedCount})`
+                      : ''}
+                  </span>
+                </button>
+              );
+            })}
+            <Link href="/coffret" className="chip shrink-0">
+              <Gift className="h-3 w-3 text-[var(--gold)]" />
+              <span>Coffrets</span>
+            </Link>
           </div>
 
-          <div className="lg:col-span-5 hero-reveal">
-            <div className="card relative overflow-hidden p-2.5 sm:p-4">
-              <div className="relative aspect-[4/3] sm:aspect-[4/5] w-full rounded-2xl overflow-hidden bg-[var(--bg-elev-2)]">
-                <Image
-                  src="/brand/hero-fusion.webp"
-                  alt="Montre Malado Fusion Signature"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-
-                <div className="absolute bottom-4 left-4 right-4 rounded-2xl border border-white/15 bg-black/55 backdrop-blur-md p-4 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-[10px] uppercase tracking-[0.22em] text-[#e7c67e]">
-                      {heroWatch ? 'Pièce en vedette' : 'Série Fusion'}
-                    </div>
-                    <div className="font-serif text-xl text-white truncate mt-0.5">
-                      {heroWatch ? heroWatch.nom : 'Malado Fusion Dakar'}
-                    </div>
-                    {heroWatch && (
-                      <div className="text-xs font-medium text-[#d4a853] mt-0.5">
-                        {formatFcfa(heroWatch.effectivePrice, s.currency)}
-                      </div>
-                    )}
-                  </div>
-
-                  <Link
-                    href={heroWatch ? `/produit/${heroWatch.slug}` : '/atelier'}
-                    className="btn-primary !py-2 !px-4 text-xs shrink-0"
-                  >
-                    {heroWatch ? 'Voir' : '3D'}
-                  </Link>
-                </div>
-              </div>
-            </div>
+          <div className="flex items-center gap-2 shrink-0 ml-auto">
+            <select
+              aria-label="Trier les pièces"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs text-[var(--ink)] focus:outline-none focus:border-[var(--gold)] cursor-pointer"
+            >
+              <option value="newest">Nouveautés</option>
+              <option value="price_asc">Prix croissant</option>
+              <option value="price_desc">Prix décroissant</option>
+            </select>
+            <Link
+              href="/boutique"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] hover:border-[var(--gold)] transition-colors"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--gold)]" />
+              <span>Catalogue complet</span>
+            </Link>
           </div>
         </div>
       </section>
 
-      <TrustBar />
-
-      {/* Categories & Collections */}
-      {(collections.length > 0 || categories.length > 0) && (
-        <section className="py-16 sm:py-20 reveal-section">
-          <div className="container-x">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-              <div>
-                <span className="eyebrow">Univers &amp; Signatures</span>
-                <h2 className="display text-3xl sm:text-5xl mt-2">
-                  Nos collections Maison
-                </h2>
-              </div>
-              <Link href="/boutique" className="btn-ghost text-xs self-start">
-                <span>Tout le catalogue</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+      {/* 2. Compact Merchandising Strip (App-First, keeps products above the fold) */}
+      <section className="container-x pt-4 sm:pt-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+          <Link
+            href="/boutique"
+            className="lg:col-span-8 relative overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elev)] p-4 sm:p-6 flex items-center justify-between gap-4 min-h-[112px] sm:min-h-[144px] group"
+          >
+            <div className="relative z-10 max-w-md space-y-1.5">
+              <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[var(--gold)] font-medium">
+                <Sparkles className="h-3 w-3" />
+                Maison Dakar · Livraison 24h
+              </span>
+              <h1 className="font-serif text-xl sm:text-3xl leading-tight text-[var(--ink)]">
+                Maroquinerie &amp; Horlogerie de Dakar
+              </h1>
+              <p className="text-xs text-[var(--ink-muted)] hidden sm:block">
+                Sacs en cuir pleine fleur, montres personnalisables et coffrets cadeaux.
+              </p>
             </div>
+            <div className="relative z-10 shrink-0">
+              <span className="btn-primary !py-2 !px-3.5 sm:!px-5 text-xs">
+                <span>Explorer</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
+          </Link>
 
-            {featuredCollections.length > 0 && (
-              <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3.5 -mx-5 px-5 md:mx-0 md:px-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5">
-                {featuredCollections.map((col) => (
-                  <Link
-                    key={col.id}
-                    href={`/boutique?collection=${col.slug}`}
-                    className="card card-hover min-w-[78%] sm:min-w-[54%] md:min-w-0 snap-start p-5 sm:p-6 flex flex-col justify-between min-h-[210px] sm:min-h-[230px] relative overflow-hidden group"
-                  >
-                    {col.imageUrl ? (
-                      <>
-                        <Image
-                          src={col.imageUrl}
-                          alt={col.nom}
-                          fill
-                          sizes="(max-width: 768px) 80vw, 33vw"
-                          className="object-cover opacity-35 group-hover:opacity-45 transition-opacity duration-500"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/75 to-transparent"
-                        />
-                      </>
-                    ) : (
-                      <div
-                        aria-hidden="true"
-                        className="absolute -right-8 -top-8 h-32 w-32 rounded-full opacity-20 blur-2xl"
-                        style={{ background: col.accentColor || 'var(--gold)' }}
-                      />
-                    )}
-
-                    <div className="relative z-10">
-                      <span className="eyebrow">Collection</span>
-                      <h3 className="font-serif text-2xl sm:text-3xl text-[var(--ink)] mt-2">
-                        {col.nom}
-                      </h3>
-                      {col.description && (
-                        <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-2 line-clamp-2">
-                          {col.description}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="relative z-10 mt-6 inline-flex items-center gap-2 text-xs font-medium text-[var(--gold)]">
-                      <span>Découvrir les pièces</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </div>
-                  </Link>
-                ))}
+          <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-2 gap-3">
+            <Link
+              href="/atelier"
+              className="card card-hover p-3.5 sm:p-4 flex flex-col justify-between gap-2 min-h-[96px] sm:min-h-[144px]"
+            >
+              <div className="flex items-center justify-between">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--gold)]/15 text-[var(--gold)]">
+                  <Box className="h-4 w-4" />
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-[var(--ink-soft)]" />
               </div>
-            )}
-
-            {collections.length > featuredCollections.length && (
-              <div className="mt-5">
-                <Link
-                  href="/boutique"
-                  className="text-xs text-[var(--gold)] hover:underline inline-flex items-center gap-1.5"
-                >
-                  <span>Voir toutes les {collections.length} collections</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+              <div>
+                <div className="font-serif text-base sm:text-lg text-[var(--ink)] leading-snug">
+                  Atelier 3D
+                </div>
+                <p className="text-[11px] text-[var(--ink-muted)] line-clamp-2">
+                  Sacs sur-mesure &amp; gravure montre
+                </p>
               </div>
-            )}
+            </Link>
 
-            {categories.length > 0 && (
-              <div className="mt-6 flex md:flex-wrap overflow-x-auto no-scrollbar gap-2 -mx-5 px-5 md:mx-0 md:px-0">
-                {categories.map((cat) => (
-                  <Link
-                    key={cat.id}
-                    href={`/boutique?category=${cat.slug}`}
-                    className="chip shrink-0"
-                  >
-                    <span>{cat.nom}</span>
-                  </Link>
-                ))}
+            <Link
+              href="/coffret"
+              className="card card-hover p-3.5 sm:p-4 flex flex-col justify-between gap-2 min-h-[96px] sm:min-h-[144px]"
+            >
+              <div className="flex items-center justify-between">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--gold)]/15 text-[var(--gold)]">
+                  <Gift className="h-4 w-4" />
+                </span>
+                <span className="rounded-full bg-[var(--gold)] px-2 py-0.5 text-[10px] font-bold text-[#0e0b08]">
+                  -{s.coffretThreePlusDiscount ?? 15}%
+                </span>
               </div>
-            )}
+              <div>
+                <div className="font-serif text-base sm:text-lg text-[var(--ink)] leading-snug">
+                  Coffrets
+                </div>
+                <p className="text-[11px] text-[var(--ink-muted)] line-clamp-2">
+                  Composer un coffret 3+ pièces
+                </p>
+              </div>
+            </Link>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
-      {/* Latest Catalog Pieces */}
-      <section className="py-12 sm:py-20 reveal-section border-t border-[var(--border)]">
-        <div className="container-x">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
+      {/* 3. Immediate Shoppable Marketplace Grid */}
+      <section className="container-x pt-6 sm:pt-8">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 className="font-serif text-xl sm:text-2xl text-[var(--ink)]">
+              {MARKETPLACE_TABS.find((t) => t.id === activeTab)?.label === 'Tout'
+                ? 'Sélection disponible immédiatement'
+                : MARKETPLACE_TABS.find((t) => t.id === activeTab)?.label}
+            </h2>
+            <p className="text-xs text-[var(--ink-muted)]">
+              {filteredProducts.length} pièce
+              {filteredProducts.length > 1 ? 's' : ''} affichée
+              {filteredProducts.length > 1 ? 's' : ''}
+              {activeTab === 'ALL' && totalProducts && totalProducts > products.length
+                ? ` sur ${totalProducts} en boutique`
+                : ''}
+            </p>
+          </div>
+          <Link
+            href="/boutique"
+            className="text-xs font-medium text-[var(--gold)] hover:underline inline-flex items-center gap-1 shrink-0"
+          >
+            <span>Tout voir</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        {filteredProducts.length > 0 ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+            {filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="card p-8 text-center space-y-3">
+            <p className="text-sm text-[var(--ink-muted)]">
+              {activeTab === 'FAVORITES'
+                ? 'Vous n’avez pas encore enregistré de favoris. Appuyez sur le cœur sur une pièce pour la retrouver ici.'
+                : 'Aucune pièce disponible dans ce rayon pour le moment.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setActiveTab('ALL')}
+              className="btn-secondary text-xs cursor-pointer"
+            >
+              Afficher toutes les pièces
+            </button>
+          </div>
+        )}
+
+        <div className="mt-6 text-center">
+          <Link href="/boutique" className="btn-primary text-xs sm:text-sm">
+            <span>
+              Explorer tout le catalogue
+              {totalProducts ? ` (${totalProducts} pièces)` : ''}
+            </span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* 4. Coffrets Prêts à Offrir (avec ajout rapide direct) */}
+      {coffrets.length > 0 && (
+        <section className="container-x pt-10 sm:pt-12">
+          <div className="flex items-center justify-between gap-3 mb-4">
             <div>
-              <span className="eyebrow">Sélection Actuelle</span>
-              <h2 className="display text-3xl sm:text-5xl mt-2">
-                Pièces du moment
+              <span className="eyebrow">L’Art d’Offrir</span>
+              <h2 className="font-serif text-xl sm:text-2xl text-[var(--ink)]">
+                Coffrets prêts à commander
               </h2>
             </div>
-            <Link href="/boutique" className="btn-ghost text-xs self-start">
-              <span>Voir toutes les créations</span>
+            <Link
+              href="/coffret"
+              className="text-xs font-medium text-[var(--gold)] hover:underline inline-flex items-center gap-1"
+            >
+              <span>Composer sur mesure</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          {products.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          ) : (
-            <div className="card p-8 sm:p-12 text-center">
-              <Compass className="h-8 w-8 text-[var(--gold)] mx-auto mb-3" />
-              <h3 className="font-serif text-2xl sm:text-3xl text-[var(--ink)]">
-                Nouvelle collection en cours d’exposition
-              </h3>
-              <p className="text-sm text-[var(--ink-muted)] mt-2 max-w-md mx-auto">
-                Nos premières références ajoutées depuis l’espace Maison
-                apparaîtront ici instantanément. En attendant, explorez notre
-                Atelier 3D Fusion.
-              </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Link href="/atelier" className="btn-primary text-xs">
-                  Ouvrir l’Atelier 3D
-                </Link>
-                <Link href="/boutique" className="btn-ghost text-xs">
-                  Aller à la boutique
-                </Link>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Atelier 3D & Custom Coffret */}
-      <section className="py-16 sm:py-20 reveal-section">
-        <div className="container-x grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="card p-7 sm:p-10 relative overflow-hidden flex flex-col justify-between">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-16 -right-16 h-60 w-60 rounded-full bg-[var(--gold)]/15 blur-3xl"
-            />
-            <div>
-              <span className="eyebrow">Expérience Interactive</span>
-              <h2 className="display text-3xl sm:text-4xl mt-2">
-                Atelier 3D Malado Fusion
-              </h2>
-              <p className="text-sm sm:text-base text-[var(--ink-muted)] mt-3 leading-relaxed">
-                Manipulez le boîtier à 360°, associez cadran ébène, or champagne
-                ou rouge latérite, choisissez votre bracelet cuir ou acier et
-                visualisez votre gravure au dos du boîtier.
-              </p>
-            </div>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/atelier" className="btn-primary text-xs">
-                <Box className="h-4 w-4" />
-                <span>Lancer l’Atelier 3D</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="card p-7 sm:p-10 relative overflow-hidden flex flex-col justify-between">
-            <div>
-              <span className="eyebrow">L’Art d’Offrir</span>
-              <h2 className="display text-3xl sm:text-4xl mt-2">
-                Coffrets Prestige &amp; Sur Mesure
-              </h2>
-              <p className="text-sm sm:text-base text-[var(--ink-muted)] mt-3 leading-relaxed">
-                Choisissez un coffret signé par la Maison ou composez votre
-                assortiment librement avec remise automatique de -{s.coffretTwoItemsDiscount}%
-                dès 2 pièces et -{s.coffretThreePlusDiscount}% dès 3 pièces.
-              </p>
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-[var(--border)]">
-              <div className="text-xs text-[var(--ink-soft)]">
-                {coffrets.length > 0
-                  ? `${coffrets.length} coffret${coffrets.length > 1 ? 's' : ''} prêt${coffrets.length > 1 ? 's' : ''} à offrir`
-                  : 'Écrins Essentiel, Premium & Prestige'}
-              </div>
-              <Link href="/coffret" className="btn-primary text-xs">
-                <Gift className="h-4 w-4" />
-                <span>Composer un coffret</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Coffrets Preview */}
-      {coffrets.length > 0 && (
-        <section className="py-12 reveal-section">
-          <div className="container-x">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {coffrets.slice(0, 3).map((coffret) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {coffrets.slice(0, 3).map((coffret) => (
+              <div
+                key={coffret.id}
+                className="card p-4 flex items-center gap-4"
+              >
                 <Link
-                  key={coffret.id}
                   href="/coffret"
-                  className="card card-hover p-5 flex flex-col justify-between gap-4"
+                  className="relative h-20 w-20 shrink-0 rounded-xl overflow-hidden bg-[var(--bg-elev-2)] border border-[var(--border)]"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="eyebrow">{coffret.tier}</span>
-                      {coffret.savings > 0 && (
-                        <span className="rounded-full bg-[var(--gold)]/15 px-2.5 py-0.5 text-[11px] font-medium text-[var(--gold)]">
-                          Économisez {formatFcfa(coffret.savings, s.currency)}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="font-serif text-2xl text-[var(--ink)] mt-2">
-                      {coffret.nom}
-                    </h3>
-                    <p className="text-xs text-[var(--ink-muted)] mt-1.5 line-clamp-2">
-                      {coffret.items.map((item) => item.nom).join(' · ')}
-                    </p>
-                  </div>
-
-                  <div className="flex items-baseline justify-between pt-3 border-t border-[var(--border)]">
-                    <span className="text-base font-semibold text-[var(--gold)]">
+                  <Image
+                    src={
+                      coffret.image ||
+                      getProductImage(
+                        { images: coffret.items[0]?.images ?? [] },
+                        0,
+                      )
+                    }
+                    alt={coffret.nom}
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                  />
+                </Link>
+                <div className="flex-1 min-w-0">
+                  <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--gold)]">
+                    {coffret.tier}
+                  </span>
+                  <Link
+                    href="/coffret"
+                    className="block font-serif text-base text-[var(--ink)] truncate hover:text-[var(--gold)]"
+                  >
+                    {coffret.nom}
+                  </Link>
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className="text-sm font-semibold text-[var(--gold)]">
                       {formatFcfa(coffret.price, s.currency)}
                     </span>
                     {coffret.compareAt && coffret.compareAt > coffret.price && (
-                      <span className="text-xs text-[var(--ink-soft)] line-through">
+                      <span className="text-[11px] text-[var(--ink-soft)] line-through">
                         {formatFcfa(coffret.compareAt, s.currency)}
                       </span>
                     )}
                   </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Brand Story & Loyalty */}
-      <section className="py-16 sm:py-20 reveal-section border-t border-[var(--border)] bg-[var(--bg-elev)]/45">
-        <div className="container-x grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 space-y-4">
-            <span className="eyebrow">Histoire &amp; Racines</span>
-            <h2 className="display text-3xl sm:text-5xl">
-              Malado, dite Ama
-            </h2>
-            <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
-              En poular, « Malado » signifie celle ou celui à qui la chance sourit.
-              Fondée à Dakar, la Maison dessine des montres et accessoires pensés
-              pour traverser les méridiens — du Point E jusqu’aux poignets de la
-              diaspora à Paris, Montréal ou Abidjan.
-            </p>
-            <div className="flex flex-wrap gap-4 pt-2 text-xs text-[var(--ink-muted)]">
-              <div className="inline-flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[var(--gold)]" />
-                <span>{s.pickupAddress}</span>
-              </div>
-              <div className="inline-flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[var(--gold)]" />
-                <span>{s.pickupHours}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <div className="card p-6 sm:p-8 space-y-5">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <span className="eyebrow">Programme Fidélité</span>
-                  <h3 className="font-serif text-2xl sm:text-3xl mt-1">
-                    Le Cercle Malado
-                  </h3>
                 </div>
-                <Award className="h-8 w-8 text-[var(--gold)] shrink-0" />
+                <button
+                  type="button"
+                  onClick={() =>
+                    addCoffret({
+                      coffretId: coffret.id,
+                      nom: coffret.nom,
+                      slug: coffret.slug,
+                      tier: coffret.tier,
+                      unitPrice: coffret.price,
+                      compareAt: coffret.compareAt,
+                      imageUrl:
+                        coffret.image ||
+                        getProductImage(
+                          { images: coffret.items[0]?.images ?? [] },
+                          0,
+                        ),
+                      quantite: 1,
+                    })
+                  }
+                  aria-label={`Ajouter ${coffret.nom} au panier`}
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--gold)] text-[var(--gold-ink)] hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  <ShoppingBag className="h-4 w-4" />
+                </button>
               </div>
-
-              {s.loyaltyEnabled ? (
-                <>
-                  <p className="text-sm text-[var(--ink-muted)]">
-                    Gagnez {s.loyaltyPointsPerAmount} point par tranche de{' '}
-                    {formatFcfa(s.loyaltyAmountStep, s.currency)} d’achat. Chaque
-                    point vous offre {formatFcfa(s.loyaltyPointValueFcfa, s.currency)}{' '}
-                    de remise sur vos prochains garde-temps.
-                  </p>
-                  <div className="grid grid-cols-3 gap-3 text-center">
-                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
-                      <div className="text-xs font-semibold text-[var(--ink)]">
-                        Argent
-                      </div>
-                      <div className="text-[11px] text-[var(--gold)] mt-0.5">
-                        {s.loyaltySilverMin}+ pts
-                      </div>
-                    </div>
-                    <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-3">
-                      <div className="text-xs font-semibold text-[var(--ink)]">
-                        Or
-                      </div>
-                      <div className="text-[11px] text-[var(--gold)] mt-0.5">
-                        {s.loyaltyGoldMin}+ pts
-                      </div>
-                    </div>
-                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
-                      <div className="text-xs font-semibold text-[var(--ink)]">
-                        Platine
-                      </div>
-                      <div className="text-[11px] text-[var(--gold)] mt-0.5">
-                        {s.loyaltyPlatinumMin}+ pts
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <p className="text-sm text-[var(--ink-muted)]">
-                  Rejoignez la Maison Malado pour suivre vos commandes et recevoir
-                  les avant-premières des prochaines éditions limitées.
-                </p>
-              )}
-
-              <Link href="/compte" className="btn-ghost text-xs">
-                Accéder à mon espace fidélité
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Verified Reviews */}
-      {s.reviewsEnabled && featuredReviews.length > 0 && (
-        <section className="py-16 sm:py-20 reveal-section">
-          <div className="container-x">
-            <div className="mb-10">
-              <span className="eyebrow">Témoignages</span>
-              <h2 className="display text-3xl sm:text-5xl mt-2">
-                Portée avec fierté
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {featuredReviews.map((review) => (
-                <article key={review.id} className="card p-6 space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1 text-[var(--gold)]">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`h-3.5 w-3.5 ${
-                            i < review.rating ? 'fill-current' : 'opacity-25'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    {review.isVerifiedPurchase && (
-                      <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--sage)] font-medium">
-                        Achat vérifié
-                      </span>
-                    )}
-                  </div>
-
-                  {review.title && (
-                    <h3 className="font-serif text-xl text-[var(--ink)]">
-                      {review.title}
-                    </h3>
-                  )}
-
-                  <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-                    « {review.comment} »
-                  </p>
-
-                  <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2 text-xs text-[var(--ink-soft)]">
-                    <span>
-                      {review.authorName}
-                      {review.authorCity ? ` · ${review.authorCity}` : ''}
-                    </span>
-                    {review.produit && (
-                      <Link
-                        href={`/produit/${review.produit.slug}`}
-                        className="text-[var(--gold)] hover:underline truncate max-w-[140px]"
-                      >
-                        {review.produit.nom}
-                      </Link>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
+            ))}
           </div>
         </section>
       )}
 
-      {/* Product types quick taxonomy strip */}
-      <section className="pb-14">
-        <div className="container-x flex flex-wrap items-center justify-center gap-2 text-xs text-[var(--ink-soft)]">
-          {Object.entries(PRODUCT_TYPE_LABELS).slice(0, 6).map(([type, label]) => (
+      {/* 5. Collections & Catégories (Compact Horizontal Strip) */}
+      {(collections.length > 0 || categories.length > 0) && (
+        <section className="container-x pt-10 sm:pt-12">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <h2 className="font-serif text-lg sm:text-xl text-[var(--ink)]">
+              Collections &amp; Catégories Maison
+            </h2>
             <Link
-              key={type}
-              href={`/boutique?type=${type}`}
-              className="chip text-[11px]"
+              href="/boutique"
+              className="text-xs text-[var(--ink-muted)] hover:text-[var(--gold)]"
             >
-              {label}
+              Toutes les collections →
             </Link>
-          ))}
-        </div>
-      </section>
+          </div>
+          <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2">
+            {collections.slice(0, 8).map((col) => (
+              <Link
+                key={col.id}
+                href={`/boutique?collection=${col.slug}`}
+                className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--gold)] px-4 py-2.5 text-xs font-medium text-[var(--ink)] transition-colors"
+              >
+                {col.nom}
+              </Link>
+            ))}
+            {categories.slice(0, 8).map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/boutique?category=${cat.slug}`}
+                className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg-elev)] hover:border-[var(--gold)] px-4 py-2.5 text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors"
+              >
+                {cat.nom}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 6. Compact Reassurance & Verified Reviews */}
+      <div className="mt-10">
+        <TrustBar />
+      </div>
+
+      {featuredReviews.length > 0 && (
+        <section className="container-x pt-8">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <h2 className="font-serif text-lg sm:text-xl text-[var(--ink)]">
+              Avis vérifiés clients
+            </h2>
+            <Link
+              href="/avis"
+              className="text-xs font-medium text-[var(--gold)] hover:underline"
+            >
+              Laisser un avis →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {featuredReviews.slice(0, 3).map((rev) => (
+              <article key={rev.id} className="card p-4 space-y-2">
+                <div className="flex items-center gap-1 text-[var(--gold)]">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`h-3.5 w-3.5 ${
+                        i < rev.rating
+                          ? 'fill-[var(--gold)] text-[var(--gold)]'
+                          : 'text-[var(--ink-soft)]/30'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <p className="text-xs text-[var(--ink-muted)] line-clamp-3">
+                  “{rev.comment}”
+                </p>
+                <div className="text-[11px] font-medium text-[var(--ink)]">
+                  {rev.authorName}
+                  {rev.authorCity ? ` · ${rev.authorCity}` : ''}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

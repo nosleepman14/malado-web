@@ -22,7 +22,7 @@ export default async function HomePage() {
     fetchPublicSettingsServer(),
     fetchCategoriesServer(),
     fetchCollectionsServer(),
-    fetchProductsServer({ limit: 8, estDisponible: 'true', sort: 'newest' }),
+    fetchProductsServer({ limit: 24, estDisponible: 'true', sort: 'newest' }),
     fetchCoffretsServer(),
     fetchFeaturedReviewsServer(6),
   ]);
@@ -33,6 +33,7 @@ export default async function HomePage() {
       categories={categories}
       collections={collections}
       products={productsRes.items}
+      totalProducts={productsRes.meta?.total ?? productsRes.items.length}
       coffrets={coffrets}
       featuredReviews={featuredReviews}
     />
