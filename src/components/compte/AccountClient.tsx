@@ -559,22 +559,46 @@ export function AccountClient() {
     ];
 
     return (
-      <div className="container-x py-7 sm:py-12 pb-28 md:pb-14 max-w-lg mx-auto space-y-5">
-        <div className="text-center space-y-1.5">
-          <span className="eyebrow">Cercle Malado</span>
-          <h1 className="display text-3xl sm:text-5xl">Votre Espace Client</h1>
-          <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-md mx-auto">
-            Suivez vos commandes et cumulez vos points fidélité sur chaque
-            acquisition.
-          </p>
+      <div className="container-x py-6 sm:py-10 pb-28 md:pb-14 max-w-md mx-auto space-y-5">
+        {/* Top Header + Instant Theme Switcher */}
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h1 className="font-serif text-2xl sm:text-3xl text-[var(--ink)]">
+              Compte &amp; Paramètres
+            </h1>
+            <p className="text-xs text-[var(--ink-muted)]">
+              Commandes, fidélité &amp; apparence
+            </p>
+          </div>
+          <ThemeSwitcher />
         </div>
 
-        <div className="card p-5 sm:p-7 space-y-5">
+        <div className="card p-5 sm:p-6 space-y-5">
+          {(authTab === 'login' || authTab === 'register') && (
+            <>
+              <a
+                href={storefrontApi.getGoogleAuthUrl()}
+                className="btn-secondary w-full !py-2.5 text-sm font-medium"
+              >
+                <GoogleMark />
+                <span>Continuer avec Google</span>
+              </a>
+
+              <div className="flex items-center gap-3">
+                <div className="hairline flex-1" />
+                <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--ink-soft)]">
+                  ou
+                </span>
+                <div className="hairline flex-1" />
+              </div>
+            </>
+          )}
+
           {authTab !== 'reset' ? (
             <div
               role="tablist"
               aria-label="Méthode d’authentification"
-              className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[var(--surface)] border border-[var(--border)]"
+              className="grid grid-cols-3 border-b border-[var(--border)]"
             >
               {primaryTabs.map(({ key, label }) => {
                 const selected = authTab === key;
@@ -585,10 +609,10 @@ export function AccountClient() {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => switchAuthTab(key)}
-                    className={`min-h-[44px] px-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`pb-2.5 text-xs sm:text-sm font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                       selected
-                        ? 'bg-[var(--gold)] text-[var(--gold-ink)] font-semibold shadow-sm'
-                        : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                        ? 'border-[var(--gold)] text-[var(--ink)] font-semibold'
+                        : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
                     }`}
                   >
                     {label}
@@ -977,38 +1001,6 @@ export function AccountClient() {
               )}
             </form>
           )}
-
-          {(authTab === 'login' || authTab === 'register') && (
-            <>
-              <div className="flex items-center gap-3">
-                <div className="hairline flex-1" />
-                <span className="text-[11px] uppercase tracking-[0.18em] text-[var(--ink-soft)]">
-                  ou
-                </span>
-                <div className="hairline flex-1" />
-              </div>
-
-              <a
-                href={storefrontApi.getGoogleAuthUrl()}
-                className="btn-ghost w-full"
-              >
-                <GoogleMark />
-                <span>Continuer avec Google</span>
-              </a>
-            </>
-          )}
-        </div>
-
-        <div className="card p-4 flex items-center justify-between gap-4">
-          <div>
-            <div className="text-xs font-medium text-[var(--ink)]">
-              Apparence de l’application
-            </div>
-            <div className="text-[11px] text-[var(--ink-muted)]">
-              Choisir entre le mode Ébène (sombre) et Ivoire (clair)
-            </div>
-          </div>
-          <ThemeSwitcher />
         </div>
       </div>
     );
