@@ -38,6 +38,10 @@ export function Header() {
   const wishlistCount = mounted ? wishlistIds.length : 0;
   const displayName = mounted ? user?.profile?.firstName : null;
   const storeName = settings.storeName?.trim() || 'MALADO';
+  const showSearchBar =
+    pathname === '/' ||
+    pathname.startsWith('/boutique') ||
+    pathname.startsWith('/produit');
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,22 +73,24 @@ export function Header() {
             </div>
           </Link>
 
-          {/* Desktop Search Bar */}
-          <form
-            onSubmit={handleSearchSubmit}
-            className="hidden lg:flex flex-1 max-w-md items-center relative mx-2"
-            role="search"
-          >
-            <Search className="h-4 w-4 text-[var(--ink-soft)] absolute left-3.5 pointer-events-none" />
-            <input
-              type="search"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Rechercher un sac, une montre, un coffret..."
-              aria-label="Rechercher un produit"
-              className="w-full rounded-full border border-[var(--border-strong)] bg-[var(--surface)] pl-10 pr-4 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-soft)] focus:outline-none focus:border-[var(--gold)]"
-            />
-          </form>
+          {/* Desktop Search Bar (Accueil, Boutique & Produits uniquement) */}
+          {showSearchBar && (
+            <form
+              onSubmit={handleSearchSubmit}
+              className="hidden lg:flex flex-1 max-w-md items-center relative mx-2"
+              role="search"
+            >
+              <Search className="h-4 w-4 text-[var(--ink-soft)] absolute left-3.5 pointer-events-none" />
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Rechercher un sac, une montre, un coffret..."
+                aria-label="Rechercher un produit"
+                className="w-full rounded-full border border-[var(--border-strong)] bg-[var(--surface)] pl-10 pr-4 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-soft)] focus:outline-none focus:border-[var(--gold)]"
+              />
+            </form>
+          )}
 
           <nav
             aria-label="Navigation principale"
@@ -152,24 +158,26 @@ export function Header() {
           </div>
         </div>
 
-        {/* Mobile & Tablet Search Row (16px font-size prevents mobile auto-zoom) */}
-        <form
-          onSubmit={handleSearchSubmit}
-          className="flex lg:hidden items-center"
-          role="search"
-        >
-          <div className="relative w-full">
-            <Search className="h-4 w-4 text-[var(--ink-soft)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Rechercher sac, montre, coffret..."
-              aria-label="Rechercher un produit"
-              className="w-full rounded-full border border-[var(--border-strong)] bg-[var(--surface)] pl-10 pr-4 py-2 text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-soft)] focus:outline-none focus:border-[var(--gold)]"
-            />
-          </div>
-        </form>
+        {/* Mobile & Tablet Search Row (Accueil, Boutique & Produits uniquement) */}
+        {showSearchBar && (
+          <form
+            onSubmit={handleSearchSubmit}
+            className="flex lg:hidden items-center"
+            role="search"
+          >
+            <div className="relative w-full">
+              <Search className="h-4 w-4 text-[var(--ink-soft)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Rechercher sac, montre, coffret..."
+                aria-label="Rechercher un produit"
+                className="w-full rounded-full border border-[var(--border-strong)] bg-[var(--surface)] pl-10 pr-4 py-2 text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-soft)] focus:outline-none focus:border-[var(--gold)]"
+              />
+            </div>
+          </form>
+        )}
       </div>
     </header>
   );
