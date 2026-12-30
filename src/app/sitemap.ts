@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/boutique`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${siteUrl}/coffret`, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${siteUrl}/atelier`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${siteUrl}/avis`, changeFrequency: 'weekly', priority: 0.7 },
   ];
 
   const allProducts: PublicProduct[] = [];

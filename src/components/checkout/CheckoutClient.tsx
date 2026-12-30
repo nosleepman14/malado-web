@@ -326,7 +326,6 @@ export function CheckoutClient({
       const res = await storefrontApi.validatePromoCode({
         code: promoInput.trim().toUpperCase(),
         orderAmount: subtotal,
-        ...(user?.id ? { userId: user.id } : {}),
       });
       setPromoResult(res);
     } catch (err) {
@@ -850,6 +849,13 @@ export function CheckoutClient({
                   <div className="font-medium text-[var(--ink)] truncate">
                     {item.quantite}× {item.nom}
                   </div>
+                  {item.kind === 'product' && item.customization && (
+                    <div className="text-[11px] text-[var(--gold)] truncate mt-0.5">
+                      {item.customization.inscription
+                        ? `Gravure : « ${item.customization.inscription} »`
+                        : item.customization.note ?? 'Personnalisé Atelier 3D'}
+                    </div>
+                  )}
                 </div>
                 <div className="font-semibold text-[var(--ink)] shrink-0">
                   {formatFcfa(item.unitPrice * item.quantite, settings.currency)}

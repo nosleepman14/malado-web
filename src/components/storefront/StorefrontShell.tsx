@@ -5,7 +5,6 @@ import { CartDrawer } from '@/components/storefront/CartDrawer';
 import { Footer } from '@/components/storefront/Footer';
 import { Header } from '@/components/storefront/Header';
 import { MobileBottomNav } from '@/components/storefront/MobileBottomNav';
-import { WelcomeOverlay } from '@/components/storefront/WelcomeOverlay';
 import { WhatsAppFab } from '@/components/storefront/WhatsAppFab';
 import { rehydrateCustomerSession, storefrontApi } from '@/lib/api/client';
 import { selectCartSubtotal, useCartStore } from '@/stores/useCartStore';
@@ -28,7 +27,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!sessionKey) return;
-    if (!user && items.length > 0) return;
+    if (!user && items.length === 0) return;
     const timer = window.setTimeout(() => {
       void storefrontApi
         .syncCart({
@@ -48,7 +47,6 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <div className="grain" aria-hidden="true" />
-      <WelcomeOverlay />
       <Header />
       <main className="min-h-[calc(100vh-140px)]">{children}</main>
       <Footer />

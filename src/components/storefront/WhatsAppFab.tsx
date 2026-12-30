@@ -13,6 +13,10 @@ export function WhatsAppFab() {
     `Bonjour ${settings.storeName?.trim() || 'MALADO'}, je souhaite parler à un conseiller.`,
   );
 
+  if (pathname.startsWith('/checkout') || pathname.startsWith('/atelier')) {
+    return null;
+  }
+
   const hasMobileStickyBar =
     pathname.startsWith('/produit/') || pathname.startsWith('/coffret');
   const hideOnMobile =

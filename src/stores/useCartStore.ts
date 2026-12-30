@@ -6,6 +6,14 @@ export interface ProductCustomization {
   inscription?: string;
   wristSizeCm?: number;
   note?: string;
+  font?: 'serif' | 'sans' | 'script';
+  grain?: 'lisse' | 'graine' | 'croco';
+  bodyColor?: string;
+  flapColor?: string;
+  hardware?: string;
+  stitching?: string;
+  monogramFinish?: 'gold' | 'silver' | 'blind';
+  previewUrl?: string;
 }
 
 export interface CartProductItem {

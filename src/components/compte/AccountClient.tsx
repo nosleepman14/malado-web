@@ -50,12 +50,12 @@ const COUNTRIES: Array<{ code: string; label: string }> = [
 
 export interface ParsedOAuthFragmentTokens {
   accessToken: string;
-  refreshToken: string;
+  refreshToken: string | null;
 }
 
 /**
- * Extracts accessToken and refreshToken returned in the URL fragment
- * (`#accessToken=...&refreshToken=...`) by the Google OAuth2 callback (G-04 / F-14).
+ * Extracts accessToken (and optional refreshToken) returned in the URL fragment
+ * (`#accessToken=...`) by the Google OAuth2 callback (G-04 / F-14).
  */
 export function parseOAuthFragmentTokens(
   hash: string,
@@ -64,8 +64,8 @@ export function parseOAuthFragmentTokens(
   if (!clean) return null;
   const params = new URLSearchParams(clean);
   const accessToken = params.get('accessToken')?.trim();
-  const refreshToken = params.get('refreshToken')?.trim();
-  if (!accessToken || !refreshToken) return null;
+  const refreshToken = params.get('refreshToken')?.trim() || null;
+  if (!accessToken) return null;
   return { accessToken, refreshToken };
 }
 
@@ -257,7 +257,7 @@ export function AccountClient() {
 
     updateTokens({
       accessToken: oauthTokens.accessToken,
-      refreshToken: oauthTokens.refreshToken,
+      refreshToken: oauthTokens.refreshToken ?? '',
       expiresIn: '15m',
     });
 
@@ -266,7 +266,7 @@ export function AccountClient() {
       .then((me) => {
         setSession(me, {
           accessToken: oauthTokens.accessToken,
-          refreshToken: oauthTokens.refreshToken,
+          refreshToken: oauthTokens.refreshToken ?? '',
           expiresIn: '15m',
         });
       })

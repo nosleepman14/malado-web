@@ -57,6 +57,7 @@ async function tryRefreshAccessToken(): Promise<string | null> {
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(refreshToken ? { refreshToken } : {}),
+        signal: AbortSignal.timeout(15_000),
       });
       if (!res.ok) {
         clearSession();
@@ -107,6 +108,7 @@ async function requestJson<T>(
     ...rest,
     credentials: 'include',
     headers: mergedHeaders,
+    signal: rest.signal ?? AbortSignal.timeout(15_000),
   });
 
   if (res.status === 401 && auth && retryOn401) {
@@ -176,7 +178,6 @@ export const storefrontApi = {
   validatePromoCode: (payload: {
     code: string;
     orderAmount: number;
-    userId?: string;
   }) =>
     requestJson<PromoValidationResult>('/promo-codes/validate', {
       method: 'POST',

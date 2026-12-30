@@ -69,7 +69,6 @@ const LEATHER_GRAINS: Array<{ id: LeatherGrain; label: string }> = [
   { id: 'graine', label: 'Cuir Grainé Togo' },
   { id: 'lisse', label: 'Cuir Lisse' },
   { id: 'croco', label: 'Embossed Croco' },
-  { id: 'wax', label: 'Toile & Wax' },
 ];
 
 const LEATHER_COLORS = [
@@ -198,6 +197,12 @@ export function AtelierClient({
         quantite: 1,
         customization: {
           ...(monogramText.trim() ? { inscription: monogramText.trim() } : {}),
+          ...(monogramText.trim() ? { font: monogramFont, monogramFinish } : {}),
+          grain: grain === 'wax' ? 'lisse' : grain,
+          bodyColor: bodyColor.label,
+          flapColor: flapColor.label,
+          hardware: hardware.label,
+          stitching: stitch.label,
           note: bagConfigSummary,
         },
       });
@@ -212,7 +217,7 @@ export function AtelierClient({
         quantite: 1,
         customization: {
           ...(watchEngraving.trim()
-            ? { inscription: watchEngraving.trim() }
+            ? { inscription: watchEngraving.trim(), font: watchFont }
             : {}),
           note: watchConfigSummary,
         },

@@ -238,7 +238,11 @@ export function CartDrawer() {
               </span>
             </div>
             <p className="text-xs text-[var(--ink-soft)]">
-              Livraison calculée selon votre zone ({settings.pickupEnabled ? 'ou retrait gratuit Point E' : 'Dakar & Diaspora'}).
+              Livraison calculée selon votre zone (
+              {settings.pickupEnabled
+                ? `ou retrait gratuit · ${settings.pickupAddress || 'Amitié, Dakar'}`
+                : 'Dakar & Diaspora'}
+              ).
             </p>
 
             <div className="grid grid-cols-1 gap-2.5">

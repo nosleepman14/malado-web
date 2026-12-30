@@ -184,7 +184,10 @@ describe('format utilities', () => {
 
   it('parses Google OAuth2 callback URL fragment tokens cleanly (G-04)', () => {
     expect(parseOAuthFragmentTokens('')).toBeNull();
-    expect(parseOAuthFragmentTokens('#accessToken=only-one')).toBeNull();
+    expect(parseOAuthFragmentTokens('#accessToken=only-one')).toEqual({
+      accessToken: 'only-one',
+      refreshToken: null,
+    });
     expect(
       parseOAuthFragmentTokens(
         '#accessToken=jwt-acc-123&refreshToken=jwt-ref-456',

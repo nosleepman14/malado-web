@@ -556,7 +556,7 @@ export function ShopCatalogClient({
                   Genre
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  {(['FEMME', 'HOMME', 'MIXTE'] as ProductGender[]).map((g) => (
+                  {(['ELLE', 'LUI', 'MIXTE'] as ProductGender[]).map((g) => (
                     <button
                       key={g}
                       type="button"
