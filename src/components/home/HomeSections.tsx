@@ -178,81 +178,30 @@ export function HomeSections({
         </div>
       </section>
 
-      {/* 2. Compact Merchandising Strip (App-First, keeps products above the fold) */}
-      <section className="container-x pt-4 sm:pt-5">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
-          <Link
-            href="/boutique"
-            className="lg:col-span-8 relative overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elev)] p-4 sm:p-6 flex items-center justify-between gap-4 min-h-[112px] sm:min-h-[144px] group"
-          >
-            <div className="relative z-10 max-w-md space-y-1.5">
-              <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[var(--gold)] font-medium">
-                <Sparkles className="h-3 w-3" />
-                Maison Dakar · Livraison 24h
-              </span>
-              <h1 className="font-serif text-xl sm:text-3xl leading-tight text-[var(--ink)]">
-                Maroquinerie &amp; Horlogerie de Dakar
-              </h1>
-              <p className="text-xs text-[var(--ink-muted)] hidden sm:block">
-                Sacs en cuir pleine fleur, montres personnalisables et coffrets cadeaux.
-              </p>
-            </div>
-            <div className="relative z-10 shrink-0">
-              <span className="btn-primary !py-2 !px-3.5 sm:!px-5 text-xs">
-                <span>Explorer</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-            </div>
-          </Link>
-
-          <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-2 gap-3">
-            <Link
-              href="/atelier"
-              className="card card-hover p-3.5 sm:p-4 flex flex-col justify-between gap-2 min-h-[96px] sm:min-h-[144px]"
-            >
-              <div className="flex items-center justify-between">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--gold)]/15 text-[var(--gold)]">
-                  <Box className="h-4 w-4" />
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 text-[var(--ink-soft)]" />
-              </div>
-              <div>
-                <div className="font-serif text-base sm:text-lg text-[var(--ink)] leading-snug">
-                  Atelier 3D
-                </div>
-                <p className="text-[11px] text-[var(--ink-muted)] line-clamp-2">
-                  Sacs sur-mesure &amp; gravure montre
-                </p>
-              </div>
-            </Link>
-
-            <Link
-              href="/coffret"
-              className="card card-hover p-3.5 sm:p-4 flex flex-col justify-between gap-2 min-h-[96px] sm:min-h-[144px]"
-            >
-              <div className="flex items-center justify-between">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--gold)]/15 text-[var(--gold)]">
-                  <Gift className="h-4 w-4" />
-                </span>
-                <span className="rounded-full bg-[var(--gold)] px-2 py-0.5 text-[10px] font-bold text-[#0e0b08]">
-                  -{s.coffretThreePlusDiscount ?? 15}%
-                </span>
-              </div>
-              <div>
-                <div className="font-serif text-base sm:text-lg text-[var(--ink)] leading-snug">
-                  Coffrets
-                </div>
-                <p className="text-[11px] text-[var(--ink-muted)] line-clamp-2">
-                  Composer un coffret 3+ pièces
-                </p>
-              </div>
-            </Link>
+      {/* 2. Ultra-Compact Merchandising Strip (keeps products immediately above the fold) */}
+      <section className="container-x pt-3 sm:pt-4">
+        <Link
+          href="/boutique"
+          className="relative overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elev)] px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between gap-3 group"
+        >
+          <div className="min-w-0 space-y-0.5">
+            <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[var(--gold)] font-medium">
+              <Sparkles className="h-3 w-3 shrink-0" />
+              Maison Dakar · Livraison 24h
+            </span>
+            <h1 className="font-serif text-lg sm:text-2xl leading-tight text-[var(--ink)] truncate">
+              Maroquinerie &amp; Horlogerie de Dakar
+            </h1>
           </div>
-        </div>
+          <span className="btn-primary !py-2 !px-3.5 sm:!px-5 text-xs shrink-0">
+            <span>Tout voir</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
       </section>
 
       {/* 3. Immediate Shoppable Marketplace Grid */}
-      <section className="container-x pt-6 sm:pt-8">
+      <section className="container-x pt-4 sm:pt-6">
         <div className="flex items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="font-serif text-xl sm:text-2xl text-[var(--ink)]">
