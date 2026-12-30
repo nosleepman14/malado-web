@@ -16,6 +16,7 @@ export function ThemeSwitcher() {
   );
 
   const activeTheme = mounted ? theme : 'ebene';
+  const nextLabel = activeTheme === 'ebene' ? 'Mode Ivoire' : 'Mode Ébène';
 
   return (
     <button
@@ -24,22 +25,20 @@ export function ThemeSwitcher() {
         toggleTheme();
         applyThemeToDocument(activeTheme === 'ebene' ? 'ivoire' : 'ebene');
       }}
-      className="chip !px-2.5 sm:!px-3.5 shrink-0"
+      className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] hover:border-[var(--gold)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition-colors cursor-pointer shrink-0"
       aria-label={
         activeTheme === 'ebene'
           ? 'Passer au thème Ivoire'
           : 'Passer au thème Ébène'
       }
-      title={activeTheme === 'ebene' ? 'Thème Ébène' : 'Thème Ivoire'}
+      title={nextLabel}
     >
       {activeTheme === 'ebene' ? (
-        <Sun className="h-3.5 w-3.5 text-[var(--gold)]" />
+        <Sun className="h-4 w-4 text-[var(--gold)] shrink-0" />
       ) : (
-        <Moon className="h-3.5 w-3.5 text-[var(--gold)]" />
+        <Moon className="h-4 w-4 text-[var(--gold)] shrink-0" />
       )}
-      <span className="hidden sm:inline">
-        {activeTheme === 'ebene' ? 'Ivoire' : 'Ébène'}
-      </span>
+      <span>{nextLabel}</span>
     </button>
   );
 }

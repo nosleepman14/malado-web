@@ -81,6 +81,32 @@
   }
 }
 
+/* Luxury Editorial Auth Surface (Polène / Farfetch inspired) */
+.luxury-auth .input {
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.luxury-auth .input:focus {
+  border-bottom-color: var(--ink);
+  box-shadow: none;
+}
+
+.luxury-auth .btn-primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.luxury-auth .btn-primary:hover:not(:disabled) {
+  background: var(--ink);
+  opacity: 0.9;
+  box-shadow: none;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

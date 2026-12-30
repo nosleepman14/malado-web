@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   User,
 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useStorefront } from '@/components/storefront/StorefrontContext';
@@ -559,68 +560,99 @@ export function AccountClient() {
     ];
 
     return (
-      <div className="container-x py-6 sm:py-10 pb-28 md:pb-14 max-w-md mx-auto space-y-5">
-        {/* Top Header + Instant Theme Switcher */}
-        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div className="container-x py-6 sm:py-12 pb-28 md:pb-16">
+        {/* Top Bar: Title + Unmistakable Theme Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 sm:mb-10 border-b border-[var(--border)]">
           <div>
+            <span className="text-[10px] uppercase tracking-[0.22em] text-[var(--gold)]">
+              Maison Malado
+            </span>
             <h1 className="font-serif text-2xl sm:text-3xl text-[var(--ink)]">
               Compte &amp; Paramètres
             </h1>
-            <p className="text-xs text-[var(--ink-muted)]">
-              Commandes, fidélité &amp; apparence
-            </p>
           </div>
           <ThemeSwitcher />
         </div>
 
-        <div className="card p-5 sm:p-6 space-y-5">
-          {(authTab === 'login' || authTab === 'register') && (
-            <>
-              <a
-                href={storefrontApi.getGoogleAuthUrl()}
-                className="btn-secondary w-full !py-2.5 text-sm font-medium"
-              >
-                <GoogleMark />
-                <span>Continuer avec Google</span>
-              </a>
-
-              <div className="flex items-center gap-3">
-                <div className="hairline flex-1" />
-                <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--ink-soft)]">
-                  ou
-                </span>
-                <div className="hairline flex-1" />
-              </div>
-            </>
-          )}
-
-          {authTab !== 'reset' ? (
-            <div
-              role="tablist"
-              aria-label="Méthode d’authentification"
-              className="grid grid-cols-3 border-b border-[var(--border)]"
-            >
-              {primaryTabs.map(({ key, label }) => {
-                const selected = authTab === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => switchAuthTab(key)}
-                    className={`pb-2.5 text-xs sm:text-sm font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
-                      selected
-                        ? 'border-[var(--gold)] text-[var(--ink)] font-semibold'
-                        : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start max-w-5xl mx-auto">
+          {/* Desktop Editorial Panel */}
+          <div className="hidden lg:block lg:col-span-5 relative aspect-[4/5] rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--bg-elev)]">
+            <Image
+              src="/brand/hero-fusion.webp"
+              alt="Maison Malado Dakar"
+              fill
+              sizes="(min-width: 1024px) 420px, 100vw"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+            <div className="absolute bottom-6 left-6 right-6 text-[#faf6ef] space-y-1.5">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-[#e7c67e]">
+                Cercle Malado · Dakar
+              </p>
+              <p className="font-serif text-2xl leading-snug">
+                Suivez vos acquisitions et vos avantages fidélité.
+              </p>
             </div>
-          ) : (
+          </div>
+
+          {/* Minimalist Luxury Auth Column */}
+          <div className="lg:col-span-7 luxury-auth max-w-md w-full mx-auto space-y-7">
+            <div className="space-y-1">
+              <h2 className="font-serif text-2xl sm:text-3xl text-[var(--ink)]">
+                Accéder à votre espace
+              </h2>
+              <p className="text-xs text-[var(--ink-muted)]">
+                Connexion sécurisée par Google, code SMS ou mot de passe.
+              </p>
+            </div>
+
+            {(authTab === 'login' || authTab === 'register') && (
+              <>
+                <a
+                  href={storefrontApi.getGoogleAuthUrl()}
+                  className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-transparent hover:border-[var(--ink)] py-3 px-5 text-sm font-medium text-[var(--ink)] transition-colors"
+                >
+                  <GoogleMark />
+                  <span>Continuer avec Google</span>
+                </a>
+
+                <div className="flex items-center gap-4">
+                  <div className="hairline flex-1" />
+                  <span className="text-[10px] uppercase tracking-[0.22em] text-[var(--ink-soft)]">
+                    ou
+                  </span>
+                  <div className="hairline flex-1" />
+                </div>
+              </>
+            )}
+
+            {authTab !== 'reset' ? (
+              <div
+                role="tablist"
+                aria-label="Méthode d’authentification"
+                className="grid grid-cols-3 border-b border-[var(--border)]"
+              >
+                {primaryTabs.map(({ key, label }) => {
+                  const selected = authTab === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => switchAuthTab(key)}
+                      className={`pb-3 text-xs sm:text-sm tracking-wide whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-[var(--ink)] text-[var(--ink)] font-semibold'
+                          : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
               <button
                 type="button"
@@ -1001,6 +1033,7 @@ export function AccountClient() {
               )}
             </form>
           )}
+          </div>
         </div>
       </div>
     );
